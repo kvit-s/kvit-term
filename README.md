@@ -5,6 +5,8 @@ a pseudo-terminal layer for Linux, macOS and Windows, a screen and scrollback
 model, and a unison panel that draws it and handles the keyboard, the mouse,
 selection and the clipboard.
 
+![kvit-term running a full-screen program](docs/screenshot.png)
+
 ```go
 s := kvitterm.NewSession()          // the user's shell, 80 × 24 until a view sizes it
 s.Dispatch = unison.InvokeTask      // events on the interface's thread
