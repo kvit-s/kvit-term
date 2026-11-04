@@ -627,3 +627,30 @@ func TestNarrowingAFullScrollbackDoesNotLoseTheScreen(t *testing.T) {
 		t.Errorf("after narrowing and widening, the screen ends with %q", got)
 	}
 }
+
+func TestAProgramCanMarkAnAddressAcrossRows(t *testing.T) {
+	s := New(30, 4)
+	const address = "https://example.invalid/a?b=1&c=2"
+	feed(s, "see \x1b]8;id=x;"+address+"\x1b\\https://example\x1b]8;;\x1b\\ here\r\n")
+	feed(s, "\x1b]8;id=x;"+address+"\a.invalid\x1b]8;;\a\r\n")
+	for _, c := range []struct {
+		row, column int
+		want        string
+	}{
+		{0, 3, ""},       // before the mark
+		{0, 4, address},  // its first cell
+		{0, 18, address}, // its last on the row
+		{0, 19, ""},      // after the mark, as the space
+		{1, 0, address},  // the next row
+		{1, 7, address},
+		{1, 8, ""},
+		{2, 0, ""},  // a row with nothing on it
+		{0, -1, ""}, // outside the screen
+		{0, 30, ""},
+		{9, 0, ""},
+	} {
+		if got := s.Hyperlink(c.row, c.column); got != c.want {
+			t.Errorf("row %d, column %d: %q, not %q", c.row, c.column, got, c.want)
+		}
+	}
+}

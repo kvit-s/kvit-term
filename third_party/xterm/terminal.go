@@ -412,6 +412,15 @@ func (t *Terminal) RegisterOscHandler(ident int, handler OscHandler) Disposable 
 // claims. (Kvit's addition; see KVIT-PATCH.md.)
 func (t *Terminal) Parser() *EscapeSequenceParser { return t.inputHandler.Parser() }
 
+// HyperlinkURI returns the address of the OSC 8 hyperlink a cell's URLID names,
+// "" for one no longer known. (Kvit's addition; see KVIT-PATCH.md.)
+func (t *Terminal) HyperlinkURI(id int) string {
+	if data := t.oscLinkService.GetLinkData(id); data != nil {
+		return data.URI
+	}
+	return ""
+}
+
 // NormalBuffer returns the normal (primary) buffer.
 func (t *Terminal) NormalBuffer() *Buffer { return t.bufferService.Buffers.Normal() }
 

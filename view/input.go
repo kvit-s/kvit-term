@@ -516,12 +516,27 @@ func (v *View) cursorShape(geom.Point) *unison.Cursor {
 }
 
 // linkAt is the link under a cell, placed in the cells of that cell's row.
-// A wrapped line is joined with the rows it continues from and into
-// first, so an address broken across the wrap is found whole.
+// An address the program marked is that address: a program drawing its own
+// rows, as Claude Code's login screen does, breaks a long one with line ends
+// of its own, and only the mark says what comes after the break. Otherwise a
+// wrapped line is joined with the rows it continues from and into first, so
+// an address broken across the wrap is found whole.
 func (v *View) linkAt(cell screen.Point) (kvitterm.Link, int, bool) {
 	var found kvitterm.Link
 	ok := false
 	v.session.View(func(scr *screen.Screen) {
+		if address := scr.Hyperlink(cell.Y, cell.X); address != "" {
+			from, to := cell.X, cell.X+1
+			for from > 0 && scr.Hyperlink(cell.Y, from-1) == address {
+				from--
+			}
+			for to < scr.Columns() && scr.Hyperlink(cell.Y, to) == address {
+				to++
+			}
+			found = kvitterm.Link{Kind: kvitterm.URL, Text: address, Column: from, Length: to - from, Line: -1, Character: -1}
+			ok = true
+			return
+		}
 		first, last := cell.Y, cell.Y
 		for first > -scr.ScrollbackCount() && scr.Line(first).Continuation {
 			first--

@@ -372,6 +372,21 @@ func (s *Screen) Cell(row, column int) Cell {
 	return s.cellFrom(s.cd)
 }
 
+// Hyperlink is the address a program marked a cell with (OSC 8), "" where it
+// marked none.
+func (s *Screen) Hyperlink(row, column int) string {
+	bl := s.bufferLine(row)
+	if bl == nil || column < 0 || column >= min(bl.Len, s.Columns()) {
+		return ""
+	}
+	bl.LoadCell(column, s.cd)
+	id := s.cd.Extended.URLID()
+	if id == 0 {
+		return ""
+	}
+	return s.t.HyperlinkURI(id)
+}
+
 func colorFrom(mode uint32, v int) Color {
 	switch mode {
 	case xterm.AttrCMP16, xterm.AttrCMP256:

@@ -167,6 +167,12 @@ spaces the program wrote: without that, `hello     world` broken across a
 wrap copies back as `helloworld`. `Screen.Text`, `TextInRange`, `HTML`, the
 link finder and the search all follow the row below's flag for this.
 
+A program that draws its own rows ends each with a line break of its own, so
+the flag says nothing about a long address it breaks; Claude Code's login
+screen does this. Such a program marks the address with OSC 8, and the view
+takes an address under the pointer from the mark (`Screen.Hyperlink`) before
+it looks in the text.
+
 A line in the scrollback is stored only up to its last written cell,
 twelve bytes a cell, so a one-word line in a wide terminal costs the word:
 10,000 lines of recorded output take 7.1 MB at 80 columns and 7.9 MB at 200.

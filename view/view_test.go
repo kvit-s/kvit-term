@@ -354,6 +354,41 @@ func TestALinkBrokenByTheWindowIsFoundWhole(t *testing.T) {
 	}
 }
 
+// A program drawing its own rows ends each with a line break, as Claude Code's
+// login screen does, so nothing in the text joins them; the mark says what
+// the whole address is, from any row of it.
+func TestAnAddressAProgramMarkedAndBrokeIsFoundWhole(t *testing.T) {
+	f := open(t)
+	f.s.Resize(20, 5)
+	const address = "https://example.invalid/long/path?a=1&b=2"
+	mark := func(text string) string { return "\x1b]8;id=x;" + address + "\a" + text + "\x1b]8;;\a\r\n" }
+	f.s.Feed([]byte(mark("https://example.inva") + mark("lid/long/path?a=1&b=") + mark("2") + "not a link\r\n"))
+	f.ui.Sync()
+	var got []string
+	f.ui.Do(func() { f.v.OnLinkActivated = func(link string, _, _ int) { got = append(got, link) } })
+	for _, row := range []int{0, 1, 2} {
+		f.ui.Screen.ClickWith(f.point(0, row), unison.ButtonLeft, mod.Control)
+		if len(got) != row+1 || got[row] != address {
+			t.Fatalf("row %d activated %q", row, got)
+		}
+	}
+	// The underline while Ctrl is held covers its cells on the row under the
+	// pointer, here the one cell of the last.
+	f.ui.Screen.MouseMove(f.point(0, 2), mod.Control)
+	var hovered string
+	var column, length, on int
+	f.ui.Do(func() { hovered, column, length, on = f.v.HoveredLink(), f.v.link.Column, f.v.link.Length, f.v.linkRow })
+	if hovered != address || column != 0 || length != 1 || on != 2 {
+		t.Errorf("hovering shows %q, %d cells from %d on row %d", hovered, length, column, on)
+	}
+	// Past the mark nothing is a link.
+	got = nil
+	f.ui.Screen.ClickWith(f.point(0, 3), unison.ButtonLeft, mod.Control)
+	if len(got) != 0 {
+		t.Errorf("text after the mark activated %q", got)
+	}
+}
+
 func TestTheStickyCommandNamesTheOutputAtTheTop(t *testing.T) {
 	f := open(t)
 	si := kvitterm.NewShellIntegration(f.s)

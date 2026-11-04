@@ -67,6 +67,9 @@ Each is marked in the source with "Kvit's change" or "Kvit's addition".
    `VTERM_PROP_REVERSE` and never draws it. The copy tracks it the same way,
    and `screen.ReverseVideo` reports it while drawing nothing differently.
    `screen.TestWholeScreenReverseVideoIsTracked` holds it.
+10. **`Terminal.HyperlinkURI`** (`terminal.go`): upstream keeps a cell's OSC 8
+    address in a service nothing outside the package can read.
+    `screen.TestAProgramCanMarkAnAddressAcrossRows` holds it.
 
 ## Updating
 
