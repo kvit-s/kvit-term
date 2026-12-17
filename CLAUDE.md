@@ -60,8 +60,9 @@ through the window's own key dispatch, and never sends input to the desktop.
 ## Conventions
 
 - **Module path.** `github.com/kvit-s/kvit-term`. kvit-ui comes from
-  `../kvit-ui` through a `replace` line, and so does kvit-ui's patched
-  go-text; keep both lines.
+  `../kvit-ui` through a `replace` line; keep it. kvit-ui's patched copy of
+  go-text's font picker is inside kvit-ui's own module
+  (`kvitui/text/internal/fontscan`), so go-text needs no line of its own.
 - **unison stays unmodified.** Anything missing goes in this repository or in kvit-ui, never into unison.
 - **cgo is off** except for `--race`, and every build must stay
   cross-compilable.

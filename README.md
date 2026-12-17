@@ -89,7 +89,7 @@ methods for Chinese, Japanese and Korean, and the X11 primary selection.
 ./build.sh --shots       # sample screens into build/shots
 ```
 
-Go 1.27 (fetched by the toolchain line in `go.mod`), with cgo off. The
+Go 1.27.3 (fetched by the `go` line in `go.mod`), with cgo off. The
 library draws with kvit-ui's text layer (`../kvit-ui`), which a `replace`
 line in `go.mod` points at.
 
