@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/kvit-s/kvit-term"
+	"github.com/kvit-s/kvit-term/icons"
 	"github.com/kvit-s/kvit-term/pty"
 	"github.com/kvit-s/kvit-term/screen"
 	"github.com/kvit-s/kvit-term/view"
@@ -37,6 +38,11 @@ import (
 )
 
 const title = "kvit-term demonstration"
+
+// iconSizes are the sizes, in pixels, that the window's icon is drawn at.
+// Windows asks for 16 in the title bar and 32 on the taskbar at 100 %
+// scaling, and for more as the scaling grows; unison takes the nearest.
+var iconSizes = []int{16, 20, 24, 32, 40, 48, 64, 128}
 
 func main() {
 	theme := flag.String("theme", "", "light, dark, sepia or highContrast; the desktop's choice unless set")
@@ -125,6 +131,11 @@ func newDemo(ui *kvitui.UI, program string, args []string) (*demo, error) {
 	if err != nil {
 		return nil, err
 	}
+	images, err := icons.Draw(iconSizes...)
+	if err != nil {
+		return nil, err
+	}
+	win.SetTitleIcons(images)
 	d := &demo{ui: ui, win: win, shown: map[unison.Paneler]bool{}}
 	d.session = kvitterm.NewSession()
 	d.session.Dispatch = unison.InvokeTask

@@ -13,10 +13,12 @@ inside, and why, is in `docs/design.md`.
 | `screen` | The emulator on the xterm-go copy: `screen.go` (feeding, rows, modes, text read back, mouse reports), `cell.go`, `palette.go`, `keys.go` (libvterm's key encoding), `export.go` (HTML); `vtdiff_test.go` is the comparison with libvterm |
 | root (`kvitterm`) | `session.go` (a child and its screen, the locking, event delivery, activity, holding output back), `shellintegration.go`, `search.go`, `links.go`, the snippets in `shell/` |
 | `view` | The unison panel: `view.go` (sizing, the font, scrolling), `draw.go`, `input.go` (keys, mouse, selection, clipboard, links), `access.go` (what a screen reader is told) |
-| `cmd/kvit-term-demo` | The demonstration program: `main.go`, `check.go` (`--check`, the real-window check), `shots.go` (`--shots`) |
+| `cmd/kvit-term-demo` | The demonstration program: `main.go`, `check.go` (`--check`, the real-window check), `shots.go` (`--shots`); `winres/` and `rsrc_windows_amd64.syso` give the Windows program its icon |
+| `icons` | The project's icon, `kvit-term.svg`, and the package that draws it for the demo and `tools/appicon` |
 | `internal/termstub` | The program the tests run on a pseudo-terminal; `internal/stub` builds it for them |
 | `third_party/xterm` | The copy of xterm-go; its changes are in `KVIT-PATCH.md` |
 | `tools/vtdiff` | How the libvterm references in `screen/testdata/vtdiff` were made |
+| `tools/appicon` | Draws the Windows program's `.ico` from `icons/kvit-term.svg`; `cmd/kvit-term-demo/winres/make-syso.sh` runs it |
 | `tools/win-check.ps1` | Reads what UI Automation reports about the check window, and pictures it |
 
 ## Rules that are easy to break
@@ -47,6 +49,10 @@ inside, and why, is in `docs/design.md`.
 ./build.sh --cross       # the demo for Windows, macOS (both) and Linux
 ~/kvit-ui/tools/check-all.sh   # ./build.sh --test in every Kvit Go repository
 ```
+
+After editing `icons/kvit-term.svg`, run
+`cmd/kvit-term-demo/winres/make-syso.sh`, which puts the new icon into the
+Windows program; a test fails until it has been run.
 
 The git hook in `.githooks/pre-commit` checks the Go files a commit changes:
 `gofmt` on them and `go vet` on their packages, in a few seconds. It does

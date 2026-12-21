@@ -76,6 +76,7 @@ methods for Chinese, Japanese and Korean, and the X11 primary selection.
 | `kvitterm` (the root) | `Session` (a child and its screen, safe from any goroutine), `ShellIntegration`, `Search`, `FindLinks`, the shell snippets |
 | `view` | `View`, the unison panel that draws a session and turns input into bytes for it |
 | `cmd/kvit-term-demo` | A window with one terminal; `--shots` draws sample screens, `--check` drives a real window |
+| `icons` | The project's icon, `kvit-term.svg`, which the demonstration program shows |
 | `third_party/xterm` | xterm-go, with the changes listed in its `KVIT-PATCH.md` |
 
 `docs/design.md` explains how it works inside.
