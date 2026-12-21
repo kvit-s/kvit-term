@@ -5,6 +5,7 @@ package main
 // the session directly.
 
 import (
+	_ "embed"
 	"fmt"
 	"image"
 	"image/png"
@@ -30,6 +31,13 @@ const sampleOutput = "$ ./demo.sh\r\n" +
 	"\x1b[9mstruck\x1b[0m  accents: é ä ø\r\n\r\n" +
 	"building 10%\rbuilding 60%\rbuilt in 1.4s\x1b[K\r\n" +
 	"tests:      \x1b[32m81 passed\x1b[0m, \x1b[31m0 failed\x1b[0m   see src/core/screen.cpp:212\r\n$ "
+
+// fullScreenOutput is what nano wrote while it showed an invented file on a
+// screen of 80 × 24, in a home folder with nothing of anyone's in it. It makes
+// the picture at the top of the README, docs/screenshot.png.
+//
+//go:embed recordings/nano.bin
+var fullScreenOutput []byte
 
 // demoSession is the session the demo window's shots show: a shell with
 // the integration marks, a command whose output fills the window, and one
@@ -65,34 +73,43 @@ func writeShots(dir string) error {
 	}
 	defer scr.Stop()
 
-	// The sample, in the terminal's default colours and a 760 × 260 view.
-	var w *unison.Window
-	var term *view.View
-	s := kvitterm.NewSession()
-	s.Dispatch = unison.InvokeTask
-	scr.Do(func() {
-		w, err = unison.NewWindow("kvit-term sample")
+	// The sample in a 760 × 260 view and the full-screen program in one of
+	// 80 × 24, both in the terminal's default colours.
+	for _, shot := range []struct {
+		name          string
+		output        []byte
+		width, height float32
+	}{
+		{"terminal.png", []byte(sampleOutput), 760, 260},
+		{"fullscreen.png", fullScreenOutput, 736, 520},
+	} {
+		var w *unison.Window
+		s := kvitterm.NewSession()
+		s.Dispatch = unison.InvokeTask
+		scr.Do(func() {
+			w, err = unison.NewWindow("kvit-term sample")
+			if err != nil {
+				return
+			}
+			term := view.New(ui.Fonts)
+			term.SetFont("", 15)
+			w.Content().SetBorder(unison.NewEmptyBorder(geom.NewUniformInsets(8)))
+			term.SetSession(s)
+			term.SetLayoutData(&unison.FlexLayoutData{HAlign: align.Fill, VAlign: align.Fill, HGrab: true, VGrab: true})
+			w.Content().SetLayout(&unison.FlexLayout{Columns: 1})
+			w.Content().AddChild(term)
+			w.SetContentRect(geom.NewRect(0, 0, shot.width, shot.height))
+			w.ToFront()
+		})
 		if err != nil {
-			return
+			return err
 		}
-		term = view.New(ui.Fonts)
-		term.SetFont("", 15)
-		w.Content().SetBorder(unison.NewEmptyBorder(geom.NewUniformInsets(8)))
-		term.SetSession(s)
-		term.SetLayoutData(&unison.FlexLayoutData{HAlign: align.Fill, VAlign: align.Fill, HGrab: true, VGrab: true})
-		w.Content().SetLayout(&unison.FlexLayout{Columns: 1})
-		w.Content().AddChild(term)
-		w.SetContentRect(geom.NewRect(0, 0, 760, 260))
-		w.ToFront()
-	})
-	if err != nil {
-		return err
-	}
-	s.Feed([]byte(sampleOutput))
-	scr.Sync()
-	sample := scr.CaptureWindow(w)
-	if err := savePNG(filepath.Join(dir, "terminal.png"), sample); err != nil {
-		return err
+		scr.Sync()
+		s.Feed(shot.output)
+		scr.Sync()
+		if err := savePNG(filepath.Join(dir, shot.name), scr.CaptureWindow(w)); err != nil {
+			return err
+		}
 	}
 	// Windows stay open until the end: closing the last one would end the
 	// headless application.

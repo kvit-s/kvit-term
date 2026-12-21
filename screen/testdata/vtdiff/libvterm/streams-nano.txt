@@ -21,7 +21,7 @@ R18
 R19 ^G Help      ^O Write Out ^W Where Is  ^K Cut       ^T Execute   ^C Location
 R20 ^X Exit      ^R Read File ^\ Replace   ^U Paste     ^J Justify   ^/ Go To Line
 R21                                                                               Bu
-R22 ffer written to /home/sk/kvit-notes/README.md.save
+R22 ffer written to /home/me/kvit-notes/README.md.save
 R23 
 S0,0 d D r
 S0,1 d D r

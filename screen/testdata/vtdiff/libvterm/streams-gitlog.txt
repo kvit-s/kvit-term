@@ -9,12 +9,12 @@ R6 |     Kvit rather than Kvit.Ui and draws no status bar of the library's, so t
 R7 |     pointer is all that moves here.
 R8 |
 R9 |     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-R10 |     Claude-Session: https://claude.ai/code/session_01WTQKe2GxgUS6kNz1jupYiW
+R10 |     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 R11 |
 R12 |  third_party/kvit-ui | 2 +-
 R13 |  1 file changed, 1 insertion(+), 1 deletion(-)
 R14 |
-R15 * commit 661a58f95a3a2f3f877cd6daef73b7cb0b26ccd9
+R15 * commit 0123456789abcdef0123456789abcdef01234567
 R16 | Author: kvit-s <info@kvit.app>
 R17 | Date:   Sun Sep 13 03:57:10 2026 -0500
 R18 |

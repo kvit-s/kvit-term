@@ -1,5 +1,5 @@
 cursor 23 0
-R0   GNU nano 7.2              /home/sk/kvit-notes/README.md *
+R0   GNU nano 7.2              /home/me/kvit-notes/README.md *
 R1   1  Kvit Notes
 R2   2
 R3   3 [![CI](https://github.com/kvit-s/kvit-notes/actions/workflows/ci.yml/badge.>

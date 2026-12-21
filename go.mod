@@ -2,12 +2,10 @@ module github.com/kvit-s/kvit-term
 
 go 1.27.3
 
-replace github.com/kvit-s/kvit-ui => ../kvit-ui
-
 require (
 	github.com/creack/pty v1.1.24
 	github.com/google/go-cmp v0.7.0
-	github.com/kvit-s/kvit-ui v0.0.0-00010101000000-000000000000
+	github.com/kvit-s/kvit-ui v0.0.0-20261218204150-9ae798c30d68
 	github.com/richardwilkes/toolbox/v2 v2.22.0
 	github.com/richardwilkes/unison v0.126.0
 	golang.org/x/sys v0.50.0

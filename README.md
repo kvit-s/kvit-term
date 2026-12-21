@@ -90,8 +90,8 @@ methods for Chinese, Japanese and Korean, and the X11 primary selection.
 ```
 
 Go 1.27.3 (fetched by the `go` line in `go.mod`), with cgo off. The
-library draws with kvit-ui's text layer (`../kvit-ui`), which a `replace`
-line in `go.mod` points at.
+library draws with kvit-ui's text layer. Go fetches the kvit-ui repository
+from GitHub at the commit `go.mod` names, as it fetches every module.
 
 ## Licence
 

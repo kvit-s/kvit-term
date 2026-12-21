@@ -42,7 +42,7 @@ inside, and why, is in `docs/design.md`.
 ./build.sh --race        # the tests under the race detector (cgo)
 ./build.sh --win-test    # the pty, session and screen tests on Windows, through the pseudoconsole
 ./build.sh --win-check   # the demo on Windows on PowerShell, driven and read through UI Automation
-./build.sh --shots       # sample screens into build/shots
+./build.sh --shots       # sample screens into build/shots; fullscreen.png is the README's docs/screenshot.png
 ./build.sh --bench       # the emulator's throughput
 ./build.sh --cross       # the demo for Windows, macOS (both) and Linux
 ~/kvit-ui/tools/check-all.sh   # ./build.sh --test in every Kvit Go repository
@@ -60,7 +60,12 @@ through the window's own key dispatch, and never sends input to the desktop.
 ## Conventions
 
 - **Module path.** `github.com/kvit-s/kvit-term`. kvit-ui comes from
-  `../kvit-ui` through a `replace` line; keep it. kvit-ui's patched copy of
+  GitHub at the commit `go.mod` names, as any Go module does, and every build
+  uses that commit until `go.mod` is moved. So a change in kvit-ui reaches
+  this repository only after it is pushed and `go.mod` is moved to it, with
+  `go get github.com/kvit-s/kvit-ui@main` and `go mod tidy`. Never point
+  `go.mod` at a folder such as `../kvit-ui`: a track's copy has no such
+  folder beside it, and nothing builds there. kvit-ui's patched copy of
   go-text's font picker is inside kvit-ui's own module
   (`kvitui/text/internal/fontscan`), so go-text needs no line of its own.
 - **unison stays unmodified.** Anything missing goes in this repository or in kvit-ui, never into unison.

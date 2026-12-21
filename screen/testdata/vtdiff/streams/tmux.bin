@@ -19,7 +19,7 @@ lrwxrwxrwx  1 root root          18 Jul  2  2025 [36m[1mapt-add-repository(B
 -rwxr-xr-x  1 root root       55776 Oct 22  2024 [32m[1mapt-mark(B[m[K
 -rwxr-xr-x  1 root root       51608 Oct 22  2024 [32m[1mapt-sortpkgs(B[m[K
 [K[30m[42m
-[43] 0:sleep*                                            "Aorus" 15:13 26-Sep-26(B[m[?12l[?25h[23;1H(B[m[?12l[?25h[?1006l[?1000l[?1002l[?1003l[1;1H[1;24r[23;1H[?25l[Hlrwxrwxrwx  1 root root          26 Dec  3  2025 [36m[1maddr2line(B[m -> [32m[1mx86_64-linux-gnu-addr2line(B[m[K
+[43] 0:sleep*                                            "my-pc" 15:13 26-Sep-26(B[m[?12l[?25h[23;1H(B[m[?12l[?25h[?1006l[?1000l[?1002l[?1003l[1;1H[1;24r[23;1H[?25l[Hlrwxrwxrwx  1 root root          26 Dec  3  2025 [36m[1maddr2line(B[m -> [32m[1mx86_64-linux-gnu-addr2line(B[m[K
 -rwxr-xr-x  1 root root       22928 Apr  7  2024 [32m[1mambiguous_words(B[m[K
 -rwxr-xr-x  1 root root        2322 Apr 18  2024 [32m[1mapport-bug(B[m[K
 -rwxr-xr-x  1 root root       13625 Jul  8  2025 [32m[1mapport-cli(B[m[K
@@ -40,4 +40,4 @@ lrwxrwxrwx  1 root root          18 Jul  2  2025 [36m[1mapt-add-repository(B
 -rwxr-xr-x  1 root root       55776 Oct 22  2024 [32m[1mapt-mark(B[m[K
 -rwxr-xr-x  1 root root       51608 Oct 22  2024 [32m[1mapt-sortpkgs(B[m[K
 [K[30m[42m
-[43] 0:sleep*                                            "Aorus" 15:13 26-Sep-26(B[m[?12l[?25h[23;1H[1;24r(B[m[?1l>[H[2J[?12l[?25h[?1000l[?1002l[?1003l[?1006l[?1005l[?2004l[?7727l[?1004l[?1049l[23;0;0t[terminated]
+[43] 0:sleep*                                            "my-pc" 15:13 26-Sep-26(B[m[?12l[?25h[23;1H[1;24r(B[m[?1l>[H[2J[?12l[?25h[?1000l[?1002l[?1003l[?1006l[?1005l[?2004l[?7727l[?1004l[?1049l[23;0;0t[terminated]

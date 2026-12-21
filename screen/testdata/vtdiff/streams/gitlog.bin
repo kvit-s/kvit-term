@@ -1,4 +1,4 @@
-* [33mcommit 918f539fecff1877ac500acc4d33c49345333888[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Fri Sep 25 23:54:22 2026 -0500
 [31m|[m 
@@ -29,14 +29,14 @@
 [31m|[m     and VisualTests pass under VNC.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01LWqh6F4CrzXVvhQVbfNJuN
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CHANGELOG.md                |  12 [32m++++[m
 [31m|[m  qml/TextBlockDelegate.qml   |  15 [32m++++[m[31m-[m
 [31m|[m  tests/test_documentview.cpp | 119 [32m++++++++++++++++++++++++++++++++++[m
 [31m|[m  3 files changed, 145 insertions(+), 1 deletion(-)
 [31m|[m 
-* [33mcommit 51c49e0bb4a7f37d4456b5ba3fd069e92f1c08a3[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Fri Sep 25 14:07:07 2026 -0500
 [31m|[m 
@@ -83,7 +83,7 @@
 [31m|[m     note. Each fails without its change.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01Bg8LxRDrouQhMXsEVVY9es
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CHANGELOG.md                |  30 [32m++++[m
 [31m|[m  devel.md                    |   6 [32m+[m[31m-[m
@@ -104,7 +104,7 @@
 [31m|[m  tests/tst_integration.qml   |  43 [32m++++++[m
 [31m|[m  17 files changed, 531 insertions(+), 60 deletions(-)
 [31m|[m 
-* [33mcommit c1f5209b7f60d0508d7004800377e79c869bfa4f[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Thu Sep 24 03:17:31 2026 -0500
 [31m|[m 
@@ -117,12 +117,12 @@
 [31m|[m     recorded then, in its own .git/config, and goes on fetching from there.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01CfwbrQ5tWZF8F2nLeQVDRp
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  .gitmodules | 2 [32m+[m[31m-[m
 [31m|[m  1 file changed, 1 insertion(+), 1 deletion(-)
 [31m|[m 
-* [33mcommit 2105614568dcc8621e3fadf25688554f6edf81fc[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Wed Sep 23 22:11:35 2026 -0500
 [31m|[m 
@@ -150,7 +150,7 @@
 [31m|[m     each new case fails without its change.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01V9RRd57FzWCDfmicTRw2UA
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CHANGELOG.md                  | 19 [32m+++++++[m
 [31m|[m  features.md                   |  3 [32m+[m[31m-[m
@@ -162,7 +162,7 @@
 [31m|[m  tests/test_embeddededitor.cpp | 88 [32m++++++++++++++++++++++++++++++++[m[31m-[m
 [31m|[m  8 files changed, 227 insertions(+), 7 deletions(-)
 [31m|[m 
-* [33mcommit 79a903651d8e6217c2024f92f6ae4f7305554a2d[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Wed Sep 23 20:44:32 2026 -0500
 [31m|[m 
@@ -182,13 +182,13 @@
 [31m|[m     re-applying because typing brings every keystroke through that path.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01QpKibEaFAiF27MWFo1XdvL
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  src/qml/blockeditorengine.cpp | 15 [32m+++++++++++++[m[31m--[m
 [31m|[m  tests/test_typography.cpp     | 31 [32m+++++++++++++++++++++++++++++++[m
 [31m|[m  2 files changed, 44 insertions(+), 2 deletions(-)
 [31m|[m 
-* [33mcommit d63d88f7ecd27d617bbbccdf3ed1eb693192e9b1[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Wed Sep 23 20:33:13 2026 -0500
 [31m|[m 
@@ -209,12 +209,12 @@
 [31m|[m     under its 16 ms limit; both timing tests failed before this.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01CgNJSMKCG4GtCh5K1TRYBB
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  src/content/markdownformatter.cpp | 24 [32m++++++++++++++++++++++++[m
 [31m|[m  1 file changed, 24 insertions(+)
 [31m|[m 
-* [33mcommit 881fe8f371f3cb8cc23fed43b7d43a68126e2709[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Wed Sep 23 18:50:06 2026 -0500
 [31m|[m 
@@ -234,7 +234,7 @@
 [31m|[m     edit panel links to only when the host sets offersImageSettings.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01CgNJSMKCG4GtCh5K1TRYBB
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CMakeLists.txt                       |   1 [32m+[m
 [31m|[m  features.md                          |  14 [32m++[m
@@ -265,7 +265,7 @@
 [31m|[m  tools/uidriver.cpp                   |  24 [32m+++[m
 [31m|[m  27 files changed, 1189 insertions(+), 43 deletions(-)
 [31m|[m 
-* [33mcommit 4451e0073ea71eafc10c7cec755f307b92616a38[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Wed Sep 23 17:02:36 2026 -0500
 [31m|[m 
@@ -287,7 +287,7 @@
 [31m|[m  tests/test_embeddededitor.cpp | 65 [32m+++++++++++++++++++++++++++++++++[m
 [31m|[m  4 files changed, 100 insertions(+), 10 deletions(-)
 [31m|[m 
-* [33mcommit 846ecb9993f592379e409e5b8277457346ce3ba8[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Wed Sep 23 14:11:36 2026 -0500
 [31m|[m 
@@ -301,12 +301,12 @@
 [31m|[m     take the fix.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01GghzRTs85CCPfbDDqNfyPr
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  third_party/kvit-ui | 2 [32m+[m[31m-[m
 [31m|[m  1 file changed, 1 insertion(+), 1 deletion(-)
 [31m|[m 
-* [33mcommit 09d366fd1f82e1a490872c3382d2ec4423b5fc29[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Mon Sep 21 22:23:43 2026 -0500
 [31m|[m 
@@ -337,13 +337,13 @@
 [31m|[m     host around the surface to scroll.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01NkdCZYLXxCwj1wuX4dZwLW
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  qml/WheelScroller.qml       | 14 [32m+++++++++++++[m[31m-[m
 [31m|[m  tests/test_documentview.cpp | 33 [32m+++++++++++++++++++++++++++++++++[m
 [31m|[m  2 files changed, 46 insertions(+), 1 deletion(-)
 [31m|[m 
-* [33mcommit 8db07afcbd3e80a2d45e990d9fdd2726319df87f[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Mon Sep 21 21:06:49 2026 -0500
 [31m|[m 
@@ -372,7 +372,7 @@
 [31m|[m     this it answered 160 px tall.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01NkdCZYLXxCwj1wuX4dZwLW
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CHANGELOG.md                |  6 [32m++++++[m
 [31m|[m  qml/ImageBlock.qml          | 17 [32m++++++++++++++[m[31m---[m
@@ -380,7 +380,7 @@
 [31m|[m  tests/test_documentview.cpp | 33 [32m+++++++++++++++++++++++++++++++++[m
 [31m|[m  4 files changed, 70 insertions(+), 8 deletions(-)
 [31m|[m 
-* [33mcommit 3243a3483dc5e57ce61d60637600ca2b1b9fddac[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Mon Sep 21 18:11:57 2026 -0500
 [31m|[m 
@@ -433,7 +433,7 @@
 [31m|[m     what made scrolling jagged.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01KmJjd49uLkKNbSWxCSXJj3
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CMakeLists.txt            |   1 [32m+[m
 [31m|[m  qml/BlockEditor.qml       |  26 [32m++++[m
@@ -441,7 +441,7 @@
 [31m|[m  qml/WheelScroller.qml     | 228 [32m++++++++++++++++++++++++++++++++++++[m
 [31m|[m  4 files changed, 264 insertions(+)
 [31m|[m 
-* [33mcommit e6bd6f7e702505aa0c8f5cc1dcd338d357df5578[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Mon Sep 21 17:35:40 2026 -0500
 [31m|[m 
@@ -467,7 +467,7 @@
 [31m|[m  tests/test_imageassets.cpp  | 108 [32m++++++++++++++++++++++++++++++++++[m
 [31m|[m  7 files changed, 314 insertions(+), 14 deletions(-)
 [31m|[m 
-* [33mcommit 637f36907bd5f8cb4a1cc39db276c99eaa16a58e[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Mon Sep 21 09:01:33 2026 -0500
 [31m|[m 
@@ -544,7 +544,7 @@
 [31m|[m     byte-for-byte the same before and after.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_016pBysxyifFispyJse1jNxJ
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CHANGELOG.md                          |  29 [32m++[m
 [31m|[m  CMakeLists.txt                        |   1 [32m+[m
@@ -578,7 +578,7 @@
 [31m|[m  tests/test_readonlydocument.cpp       |  79 [32m++[m[31m--[m
 [31m|[m  30 files changed, 1439 insertions(+), 409 deletions(-)
 [31m|[m 
-* [33mcommit 7a2ba712653ec56bd7382378ce630ebae37fbf1e[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Mon Sep 21 07:09:25 2026 -0500
 [31m|[m 
@@ -637,7 +637,7 @@
 [31m|[m     are answered at the end of that file.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_016pBysxyifFispyJse1jNxJ
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CHANGELOG.md                   |  34 [32m++[m
 [31m|[m  CMakeLists.txt                 |   1 [32m+[m
@@ -677,8 +677,8 @@
 [31m|[m  tests/test_embeddededitor.cpp  | 685 [32m+++++++++++++++++++++++++++++++[m
 [31m|[m  36 files changed, 1375 insertions(+), 52 deletions(-)
 [31m|[m 
-* [33mcommit c57fd321ad1f0151f214c3a8548d4cf1e6306e31[m
-[31m|[m Author: kvit-s <skolos@yahoo.com>
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
+[31m|[m Author: kvit-s <name@example.com>
 [31m|[m Date:   Fri Sep 18 18:11:43 2026 -0500
 [31m|[m 
 [31m|[m     Take the shared build settings
@@ -709,13 +709,13 @@
 [31m|[m     continuous integration, for Flathub and on Windows.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01EjxbTveoNxvbkFbwhtQikk
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  build.sh | 24 [32m+++++++++++++++++++++++[m[31m-[m
 [31m|[m  1 file changed, 23 insertions(+), 1 deletion(-)
 [31m|[m 
-* [33mcommit affd9eeb742f1c32df8c76da22da0c2ae056170d[m
-[31m|[m Author: kvit-s <skolos@yahoo.com>
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
+[31m|[m Author: kvit-s <name@example.com>
 [31m|[m Date:   Fri Sep 18 18:11:40 2026 -0500
 [31m|[m 
 [31m|[m     Write out the math engine's source list instead of globbing it
@@ -738,13 +738,13 @@
 [31m|[m     identical before and after, 104 of them.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01EjxbTveoNxvbkFbwhtQikk
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  third_party/microtex/CMakeLists.txt | 133 [32m+++++++++++++++++++++++[m[31m---[m
 [31m|[m  1 file changed, 121 insertions(+), 12 deletions(-)
 [31m|[m 
-* [33mcommit 446babc2538caae411a74c7f01bf03970efc445b[m
-[31m|[m Author: kvit-s <skolos@yahoo.com>
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
+[31m|[m Author: kvit-s <name@example.com>
 [31m|[m Date:   Fri Sep 18 18:11:25 2026 -0500
 [31m|[m 
 [31m|[m     Take the absolute paths off the compile commands
@@ -789,7 +789,7 @@
 [31m|[m     and PerformanceOpsTests and passes when run on its own.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01EjxbTveoNxvbkFbwhtQikk
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CMakeLists.txt                      | 22 [32m+++++++++++[m
 [31m|[m  tests/CMakeLists.txt                | 39 [32m++++++++++++[m[31m-------[m
@@ -801,7 +801,7 @@
 [31m|[m  third_party/microtex/CMakeLists.txt | 28 [32m+++++++++++[m[31m---[m
 [31m|[m  8 files changed, 140 insertions(+), 33 deletions(-)
 [31m|[m 
-* [33mcommit 1298d4527316006b53c9b18ff65dc5036fe53cf5[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Sun Sep 13 18:27:17 2026 -0500
 [31m|[m 
@@ -818,7 +818,7 @@
 [31m|[m     handler; when its open was overtaken the handler never ran, the flag stayed
 [31m|[m     set, finished never became true, and everything gated on the end of startup
 [31m|[m     waited for the life of the window. It is reachable from any window that opens a
-[31m|[m     document during its first second, and kvit-notes-pro met it when a second
+[31m|[m     document during its first second, and kvit-notes-old met it when a second
 [31m|[m     window restored the file surface it had closed on while the startup open was
 [31m|[m     still in flight. It works around the one path it knows about by deferring such
 [31m|[m     a restore until finished; the silence covered every other caller.
@@ -855,7 +855,7 @@
 [31m|[m     hover-and-click case rather than anything here.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01XZzf8ch1eYrAAyQ1CH2jZS
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  src/application/documentmanager.cpp   | 11 [32m+++[m[31m-[m
 [31m|[m  src/application/documentmanager.h     | 22 [32m++++++++[m
@@ -865,7 +865,7 @@
 [31m|[m  tests/test_startupcontroller.cpp      | 71 [32m+++++++++++++++++++++++++[m
 [31m|[m  6 files changed, 202 insertions(+), 1 deletion(-)
 [31m|[m 
-* [33mcommit 95b1e4c22ce63f1164a0f62efe793723549ebca9[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Sun Sep 13 17:41:30 2026 -0500
 [31m|[m 
@@ -875,7 +875,7 @@
 [31m|[m     KvitRadioGroup carry an objectName so that an application can find one option
 [31m|[m     of a group it did not build. Nothing else in the layer changed.
 [31m|[m     
-[31m|[m     Requested by kvit-notes-pro, which pins this repository and pins kvit-ui
+[31m|[m     Requested by kvit-notes-old, which pins this repository and pins kvit-ui
 [31m|[m     directly, and whose pre-commit hook refuses a commit leaving the two pointers
 [31m|[m     naming different kvit-ui commits. Its agent settings page draws six radio
 [31m|[m     options each beside a "?" button repeating the description the option already
@@ -896,12 +896,12 @@
 [31m|[m     the three.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01XZzf8ch1eYrAAyQ1CH2jZS
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  third_party/kvit-ui | 2 [32m+[m[31m-[m
 [31m|[m  1 file changed, 1 insertion(+), 1 deletion(-)
 [31m|[m 
-* [33mcommit 238e103f1f0ba21a3457e2890b9bd242fe43a5d2[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Sun Sep 13 14:25:27 2026 -0500
 [31m|[m 
@@ -975,7 +975,7 @@
 [31m|[m     notes still listed, the search degrading and the session still closing.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_011zrE1PkdMPzdv1JiUtTmGM
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  CHANGELOG.md                         |  23 [32m++[m
 [31m|[m  devel.md                             |  72 [32m+++++[m
@@ -991,7 +991,7 @@
 [31m|[m  tests/test_searchindexdb.cpp         | 132 [32m++++++++[m
 [31m|[m  12 files changed, 1268 insertions(+), 166 deletions(-)
 [31m|[m 
-* [33mcommit 418a0305f3e20502b126db34bb36d0d01c581061[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Sun Sep 13 12:55:53 2026 -0500
 [31m|[m 
@@ -1033,14 +1033,14 @@
 [31m|[m     by object name.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01WKnPeAHGX2Tw6cAM2Lvpji
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  src/application/notelistmodel.cpp |  74 [32m+++++++++++[m[31m----[m
 [31m|[m  tests/test_notelistmodel.cpp      | 136 [32m++++++++++++++++++++++++++++[m
 [31m|[m  tests/tst_uiremediation.qml       |  86 [32m++++++++++++++++++[m
 [31m|[m  3 files changed, 280 insertions(+), 16 deletions(-)
 [31m|[m 
-* [33mcommit c13dc1a267e2f088050109bf121ee99d64e66312[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Sun Sep 13 04:41:19 2026 -0500
 [31m|[m 
@@ -1052,12 +1052,12 @@
 [31m|[m     moves here.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01WTQKe2GxgUS6kNz1jupYiW
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  third_party/kvit-ui | 2 [32m+[m[31m-[m
 [31m|[m  1 file changed, 1 insertion(+), 1 deletion(-)
 [31m|[m 
-* [33mcommit 9640c34dfec7367e12f03307ef6cee6716b81bc6[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Sun Sep 13 04:39:43 2026 -0500
 [31m|[m 
@@ -1069,12 +1069,12 @@
 [31m|[m     pointer is all that moves here.
 [31m|[m     
 [31m|[m     Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
-[31m|[m     Claude-Session: https://claude.ai/code/session_01WTQKe2GxgUS6kNz1jupYiW
+[31m|[m     Claude-Session: https://claude.ai/code/session_000000000000000000000000
 [31m|[m 
 [31m|[m  third_party/kvit-ui | 2 [32m+[m[31m-[m
 [31m|[m  1 file changed, 1 insertion(+), 1 deletion(-)
 [31m|[m 
-* [33mcommit 661a58f95a3a2f3f877cd6daef73b7cb0b26ccd9[m
+* [33mcommit 0123456789abcdef0123456789abcdef01234567[m
 [31m|[m Author: kvit-s <info@kvit.app>
 [31m|[m Date:   Sun Sep 13 03:57:10 2026 -0500
 [31m|[m 
