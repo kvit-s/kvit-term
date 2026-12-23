@@ -30,8 +30,10 @@ type View struct {
 	session *kvitterm.Session
 	stop    func()
 	palette screen.Palette
-	family  string
-	size    float32
+	// stopColors ends answering programs with the palette.
+	stopColors func()
+	family     string
+	size       float32
 
 	cellW, cellH int
 	baseline     float32
@@ -39,8 +41,12 @@ type View struct {
 	cols, rows   int
 
 	offset    int // lines scrolled back from the bottom
-	lastAway  int // lines the screen had scrolled away at the last change
 	wheelOwed float32
+
+	// What rows were counted by at the last change, which follow compares:
+	// the lines scrolled away, how often that count started again, and the
+	// width lines are wrapped at.
+	lastAway, lastRenumbered, lastColumns int
 
 	reserved []shortcut
 
@@ -126,6 +132,7 @@ func (v *View) SetSession(s *kvitterm.Session) {
 	}
 	if v.session != nil {
 		v.stop()
+		v.stopColors()
 		v.session.HoldForDraw(false)
 	}
 	v.session = s
@@ -139,8 +146,9 @@ func (v *View) SetSession(s *kvitterm.Session) {
 			})
 		})
 		s.HoldForDraw(true)
-		s.View(func(scr *screen.Screen) { v.lastAway = scr.ScrolledAway() })
+		v.stopColors = s.AnswerColors(v.palette)
 		s.Resize(v.cols, v.rows)
+		s.View(v.follow)
 		if v.focused {
 			s.SetFocused(true)
 		}
@@ -152,25 +160,61 @@ func (v *View) SetSession(s *kvitterm.Session) {
 func (v *View) sessionEvent(e kvitterm.Event) {
 	switch e.Kind {
 	case kvitterm.ContentChanged, kvitterm.Resized:
-		var away, kept int
-		v.session.View(func(scr *screen.Screen) { away, kept = scr.ScrolledAway(), scr.ScrollbackCount() })
-		if v.offset > 0 {
-			// Hold the view still while the user reads back through the
-			// history, rather than dragging them to the bottom.
-			v.offset = min(max(0, v.offset+away-v.lastAway), kept)
-		}
-		v.lastAway = away
+		v.session.View(v.follow)
 		v.updateSticky()
 		v.MarkForRedraw()
 		v.changed()
 	}
 }
 
+// follow brings what the view keeps by row up to the screen as it is now.
+// Rows are counted from the top of the screen, so each line that scrolls off
+// takes the number of every line down by one: the selection moves with its
+// text, and a view scrolled back holds still, rather than being dragged to
+// the bottom. It runs under the session's lock, before anything that reads
+// rows by those numbers, since more may have been written since the last
+// change was delivered.
+func (v *View) follow(scr *screen.Screen) {
+	away, renumbered, columns := scr.ScrolledAway(), scr.Renumbered(), scr.Columns()
+	gone, kept := away-v.lastAway, scr.ScrollbackCount()
+	if v.offset > 0 {
+		v.offset = min(max(0, v.offset+gone), kept)
+	}
+	if renumbered != v.lastRenumbered || columns != v.lastColumns {
+		// The lines were erased, or wrapped at another width, so the rows
+		// selected hold something else now.
+		v.hasSel = false
+		v.anchor, v.unitFrom, v.unitTo = v.head, v.head, v.head
+	} else {
+		// What is left of a selection whose first lines are no longer kept
+		// stays selected.
+		lost := 0
+		for _, p := range []*screen.Point{&v.anchor, &v.head, &v.unitFrom, &v.unitTo} {
+			p.Y -= gone
+			if p.Y < -kept {
+				if p == &v.anchor || p == &v.head {
+					lost++
+				}
+				*p = screen.Point{Y: -kept}
+			}
+		}
+		if lost == 2 {
+			v.hasSel = false
+		}
+	}
+	v.lastAway, v.lastRenumbered, v.lastColumns = away, renumbered, columns
+}
+
 // SetPalette changes the colours. The emulator keeps colours as the program
 // named them, so what is already on the screen is recoloured without the
-// program redrawing.
+// program redrawing. A program that asks which colours the terminal uses is
+// answered with these.
 func (v *View) SetPalette(p screen.Palette) {
 	v.palette = p
+	if v.session != nil {
+		v.stopColors()
+		v.stopColors = v.session.AnswerColors(p)
+	}
 	v.MarkForRedraw()
 }
 
@@ -301,7 +345,7 @@ func (v *View) SetScrollOffset(lines int) {
 	// The offset is from the screen as it is now; only lines that scroll
 	// away from here on move it.
 	if v.session != nil {
-		v.session.View(func(scr *screen.Screen) { v.lastAway = scr.ScrolledAway() })
+		v.session.View(v.follow)
 	}
 	v.offset = lines
 	v.updateSticky()
@@ -396,7 +440,10 @@ func (v *View) AccessibleText() string {
 		return ""
 	}
 	var s string
-	v.session.View(func(scr *screen.Screen) { s = scr.Text(-v.offset, v.rows-1-v.offset) })
+	v.session.View(func(scr *screen.Screen) {
+		v.follow(scr)
+		s = scr.Text(-v.offset, v.rows-1-v.offset)
+	})
 	return s
 }
 

@@ -28,6 +28,14 @@ type BufferLine struct {
 	IsWrapped     bool
 }
 
+// outside reports a cell the line has no room for; ask once the line is
+// expanded. Writing one does nothing, as in xterm.js, whose arrays ignore an
+// index past their end; Go stops the program. (Kvit's addition; see
+// KVIT-PATCH.md.)
+func (bl *BufferLine) outside(index int) bool {
+	return index < 0 || index*cellSize >= len(bl.data)
+}
+
 // NewBufferLine creates a BufferLine with cols cells, filled with fillCell.
 // If fillCell is nil, cells are filled with null cell defaults.
 func NewBufferLine(cols int, fillCell *CellData, isWrapped bool) *BufferLine {
@@ -55,7 +63,7 @@ const nullContent = uint32(NullCellWidth) << ContentWidthShift
 // word is one of the three values of a cell, reading a cell past those
 // stored as a null cell.
 func (bl *BufferLine) word(i int) uint32 {
-	if i < len(bl.data) {
+	if uint(i) < uint(len(bl.data)) {
 		return bl.data[i]
 	}
 	if i%cellSize == cellContent {
@@ -257,6 +265,9 @@ func (bl *BufferLine) Get(index int) CharData {
 // Set sets the cell at index from a legacy CharData tuple.
 func (bl *BufferLine) Set(index int, value CharData) {
 	bl.expand()
+	if bl.outside(index) {
+		return
+	}
 	bl.data[index*cellSize+cellFg] = CharDataAttr(value)
 	ch := CharDataChar(value)
 	width := CharDataWidth(value)
@@ -301,6 +312,9 @@ func (bl *BufferLine) GetExtended(index int) *ExtendedAttrs {
 // SetCell sets the cell at index from a CellData.
 func (bl *BufferLine) SetCell(index int, cell *CellData) {
 	bl.expand()
+	if bl.outside(index) {
+		return
+	}
 	if cell.Content&ContentIsCombinedMask != 0 {
 		bl.setCombined(index, cell.CombinedData)
 	} else {
@@ -320,6 +334,9 @@ func (bl *BufferLine) SetCell(index int, cell *CellData) {
 // SetCellFromCodepoint sets a cell from a codepoint, width, and attribute data.
 func (bl *BufferLine) SetCellFromCodepoint(index int, codePoint uint32, width int, attrs *AttributeData) {
 	bl.expand()
+	if bl.outside(index) {
+		return
+	}
 	if len(bl.combined) > 0 {
 		delete(bl.combined, index)
 	}
@@ -337,6 +354,9 @@ func (bl *BufferLine) SetCellFromCodepoint(index int, codePoint uint32, width in
 // AddCodepointToCell adds a combining codepoint to the cell at index.
 func (bl *BufferLine) AddCodepointToCell(index int, codePoint uint32, width int) {
 	bl.expand()
+	if bl.outside(index) {
+		return
+	}
 	content := bl.data[index*cellSize+cellContent]
 	if content&ContentIsCombinedMask != 0 {
 		bl.setCombined(index, bl.combined[index]+string(rune(codePoint)))
@@ -582,19 +602,25 @@ func (bl *BufferLine) CopyCellsFrom(src *BufferLine, srcCol, destCol, length int
 	bl.expand()
 	if applyInReverse {
 		for cell := length - 1; cell >= 0; cell-- {
-			for i := range cellSize {
-				bl.data[(destCol+cell)*cellSize+i] = src.word((srcCol+cell)*cellSize + i)
-			}
-			bl.copyCellMapsFrom(src, srcCol+cell, destCol+cell)
+			bl.copyCell(src, srcCol+cell, destCol+cell)
 		}
 	} else {
 		for cell := range length {
-			for i := range cellSize {
-				bl.data[(destCol+cell)*cellSize+i] = src.word((srcCol+cell)*cellSize + i)
-			}
-			bl.copyCellMapsFrom(src, srcCol+cell, destCol+cell)
+			bl.copyCell(src, srcCol+cell, destCol+cell)
 		}
 	}
+}
+
+// copyCell copies one cell of src. (Kvit's change: a cell outside the line is
+// ignored, as outside says.)
+func (bl *BufferLine) copyCell(src *BufferLine, srcCol, destCol int) {
+	if bl.outside(destCol) {
+		return
+	}
+	for i := range cellSize {
+		bl.data[destCol*cellSize+i] = src.word(srcCol*cellSize + i)
+	}
+	bl.copyCellMapsFrom(src, srcCol, destCol)
 }
 
 // copyCellMapsFrom copies the sparse combined and extended attribute entries for a

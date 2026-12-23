@@ -59,6 +59,7 @@ func (v *View) draw(gc *unison.Canvas, _ geom.Rect) {
 		f.lines = append(f.lines, screen.Line{})
 	}
 	v.session.View(func(scr *screen.Screen) {
+		v.follow(scr)
 		for i := 0; i < v.rows; i++ {
 			scr.LineInto(i-v.offset, &f.lines[i])
 		}

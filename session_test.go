@@ -222,3 +222,74 @@ func TestClearWipesTheScreenAndTheScrollback(t *testing.T) {
 		t.Errorf("after clear: %d lines kept, screen %q", s.ScrollbackCount(), s.ScreenText())
 	}
 }
+
+func TestAFaultInTheEmulatorLeavesTheSessionRunning(t *testing.T) {
+	s := stubSession(t, "echo")
+	got := record(s)
+	if err := s.Start(); err != nil {
+		t.Fatal(err)
+	}
+	s.SendText("first\r")
+	eventually(t, "the echo", 5*time.Second, func() bool { return strings.Contains(s.ScreenText(), "echo:first") })
+	// The next character the child echoes meets a fault, as output the
+	// emulator cannot read would.
+	s.mu.Lock()
+	moved := s.scr.OnCursorMove
+	s.scr.OnCursorMove = func(p screen.Point) {
+		s.scr.OnCursorMove = moved
+		panic("no such cell")
+	}
+	s.mu.Unlock()
+	s.SendText("second\r")
+	eventually(t, "the fault", 5*time.Second, func() bool { return got.count(Faulted) == 1 })
+	if e, _ := got.last(Faulted); !strings.Contains(e.Message, "no such cell") {
+		t.Errorf("the fault was reported as %q", e.Message)
+	}
+	if text := s.ScreenText(); !strings.Contains(text, "The terminal was cleared") || strings.Contains(text, "first") {
+		t.Errorf("the screen reads %q", text)
+	}
+	s.SendText("third\r")
+	eventually(t, "the echo after it", 5*time.Second, func() bool { return strings.Contains(s.ScreenText(), "echo:third") })
+	if !s.Running() {
+		t.Error("the child is gone")
+	}
+}
+
+func TestTheColoursAreAnsweredWhileSomethingShowsThem(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows' console does not pass a program's question about colours on to the terminal")
+	}
+	s := stubSession(t, "raw")
+	if err := s.Start(); err != nil {
+		t.Fatal(err)
+	}
+	eventually(t, "raw mode", 5*time.Second, func() bool { return strings.Contains(s.ScreenText(), "raw ready") })
+	sent := func() string { return strings.NewReplacer("\n", "", "in:", "").Replace(s.ScreenText()) }
+	// answered has the program ask for the background and waits for want in
+	// what it was sent. Where nothing should answer, it waits for where the
+	// cursor is, which the program asks for next and is always told.
+	answered := func(want string) string {
+		s.Clear()
+		s.SendText("a")
+		eventually(t, "an answer to the program", 5*time.Second, func() bool { return strings.Contains(sent(), want) })
+		return sent()
+	}
+	const light, dark = "666666662f666666662f66666666", "303030302f303030302f30303030" // ffff/ffff/ffff and 0000/0000/0000, in hex
+	const nothing, background = "1b5b", "5d31313b"                                     // CSI, and ]11;
+	if got := answered(nothing); strings.Contains(got, background) {
+		t.Errorf("answered %q with nothing showing the session", got)
+	}
+	p := screen.DefaultPalette()
+	p.Background = screen.ParseHex("#ffffff")
+	stopLight := s.AnswerColors(p)
+	answered(light)
+	p.Background = screen.ParseHex("#000000")
+	stopDark := s.AnswerColors(p)
+	answered(dark) // the last to say answers
+	stopDark()
+	answered(light)
+	stopLight()
+	if got := answered(nothing); strings.Contains(got, background) {
+		t.Errorf("answered %q after both stopped", got)
+	}
+}

@@ -10,7 +10,7 @@ inside, and why, is in `docs/design.md`.
 | Package | What it holds |
 |---|---|
 | `pty` | A child on a pseudo-terminal: `pty_unix.go` (creack/pty for the pair, os/exec for the child, the master made non-blocking), `pty_windows.go` (the pseudoconsole with CreateProcess) |
-| `screen` | The emulator on the xterm-go copy: `screen.go` (feeding, rows, modes, text read back, mouse reports), `cell.go`, `palette.go`, `keys.go` (libvterm's key encoding), `export.go` (HTML); `vtdiff_test.go` is the comparison with libvterm |
+| `screen` | The emulator on the xterm-go copy: `screen.go` (feeding, rows, modes, text read back, mouse reports), `cell.go`, `palette.go`, `keys.go` (libvterm's key encoding), `export.go` (HTML); `vtdiff_test.go` is the comparison with libvterm, `fault_test.go` the random output |
 | root (`kvitterm`) | `session.go` (a child and its screen, the locking, event delivery, activity, holding output back), `shellintegration.go`, `search.go`, `links.go`, the snippets in `shell/` |
 | `view` | The unison panel: `view.go` (sizing, the font, scrolling), `draw.go`, `input.go` (keys, mouse, selection, clipboard, links), `access.go` (what a screen reader is told) |
 | `cmd/kvit-term-demo` | The demonstration program: `main.go`, `check.go` (`--check`, the real-window check), `shots.go` (`--shots`); `winres/` and `rsrc_windows_amd64.syso` give the Windows program its icon |
@@ -32,7 +32,8 @@ inside, and why, is in `docs/design.md`.
 - **The xterm-go copy changes only on purpose,** with the change marked in the source and listed in `KVIT-PATCH.md`, and `TestRecordedStreamsMatchLibvterm`
   run. A stream that starts or stops differing from libvterm changes its
   entry in `knownDifferences`.
-- **Keys are encoded as libvterm encodes them** (`screen/keys.go`), so a program sees the same bytes for the same keys.
+- **Keys are encoded as libvterm encodes them** (`screen/keys.go`), so a program sees the same bytes for the same keys. The one exception is the extended form (`CSI 13;2u`), sent only once a program has asked for it.
+- **A fault in the emulator must not reach the application.** What works the emulator in `screen.go` runs inside `guard`, which clears the screen and goes on.
 - **Tests never depend on a shell,** except the one that proves the bash
   snippet; everything else runs `termstub`.
 

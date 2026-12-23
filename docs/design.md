@@ -123,7 +123,8 @@ deliberately. Its changes are listed in `third_party/xterm/KVIT-PATCH.md`: a
 current character width table, a fix for switching autowrap off and on, a
 count of lines trimmed from the top of the buffer, a way to change the
 scrollback size, access to its parser, scrollback lines stored compactly,
-and a fix for a panic when a full scrollback is narrowed to a few columns.
+limits on how often one sequence repeats, and fixes for the panics that odd
+output and resizes caused.
 
 `screen/vtdiff_test.go` is the regression test: 73 recorded streams, from
 real programs (vim, less, top, tmux, nano, git log) to one feature at a time,
@@ -133,12 +134,44 @@ xterm-go does what xterm does and libvterm does not, one cell of `top`, and
 five streams of random operations, where the counts only show that something
 changed.
 
+## A fault in the emulator
+
+xterm.js leans on JavaScript ignoring an index outside an array, and Go
+panics there. `cat` of a binary file can reach such a place, and a panic
+would end the whole application, since the reader runs in it. The known
+places are fixed in the copy, and `Screen` also recovers from a panic in
+`Feed`, `SetSize` and `SetScrollbackLimit` (`guard` in `screen.go`): it
+starts a new, empty emulator of the same size, writes one line saying the
+terminal was cleared, and goes on with the next bytes. That costs the screen,
+the scrollback and the rest of the bytes being read. The modes the program
+set are kept (the alternate screen, bracketed paste, mouse reports), since
+the program is still running and believes they are on.
+
+`Screen.OnFault` is given what went wrong and where, for a log; a session
+delivers it as a `Faulted` event. `screen.TestRandomOutput` feeds random
+bytes and sequences, with resizes between them, to screens of three sizes,
+from fixed seeds so that a failure repeats.
+
 ## Colours are resolved when drawn
 
 A cell keeps the colour the program named: the default, an index into the
 256-colour table, or exact red, green and blue. `Palette.Resolve` turns it
 into pixels when drawing, so changing the palette recolours what is already
-on the screen, and the program never knows.
+on the screen.
+
+A program that asks which colours the terminal uses (OSC 10, 11 and 12 for
+the text, the ground and the cursor, OSC 4 for one of the 256) is answered
+from `Screen.Colors`. The view sets it through `Session.AnswerColors` for as
+long as it shows the session, with the palette it draws in, so an editor
+picks its light or dark scheme by the colours the user sees. While no view
+shows the session the question gets no answer. A program is not told when the
+palette changes, and one that sets a colour is ignored.
+
+On Windows this has no effect: the console host behind the pseudoconsole
+keeps the question to itself and does not answer it (seen on Windows 11
+26H2). That holds for any program whose output passes through a
+pseudoconsole, including one on another machine shown by a Windows program
+that connects to it.
 
 ## Rows, and numbering them so they stay put
 
@@ -206,17 +239,41 @@ to hold this, in both kinds of font.
 
 Keys that send sequences of their own (Return, Tab, arrows, F1–F12 and the
 rest) and characters typed with Ctrl or Alt are encoded by `screen.PressKey`
-and `TypeChar`, a port of libvterm's `keyboard.c`, so a program gets the
-bytes a terminal built on libvterm sends it. Plain typing arrives as
-characters. Windows also delivers Ctrl+letter as a control character, which
-is dropped since the key already sent it; Ctrl with Alt on Windows is AltGr
-and is left to type its character. On macOS, Option types characters of its
-own and Command belongs to the application.
+and `TypeChar`, a port of libvterm's `keyboard.c`, so a program gets the bytes
+a terminal built on libvterm sends it, with one difference. libvterm always
+sends a key that has no byte of its own, such as Shift+Return or Ctrl+I, in an
+extended form, `CSI 13;2u` or `CSI 105;5u`. A shell does not know that form
+and types the end of it at the prompt. Here a program gets it once it has
+asked, with xterm's modifyOtherKeys (`CSI > 4 ; 1 m`) or kitty's keyboard
+flags (`CSI > 1 u`), and `Screen.ExtendedKeys` reports whether it has. Until
+then the key sends what xterm sends: Return, Tab, or the control character.
+Two keys differ from xterm on purpose: Ctrl+Backspace sends Ctrl+W's byte,
+which removes a word, and Shift+Return sends ESC and Return, which programs
+such as Claude Code take as a new line. The terminal does not answer the
+question whether it knows kitty's protocol, because it sends no more of it
+than this.
+
+Plain typing arrives as characters. Windows also delivers Ctrl+letter as a
+control character, which is dropped since the key already sent it; Ctrl with
+Alt on Windows is AltGr and is left to type its character. On macOS, Option
+types characters of its own and Command belongs to the application.
 
 Which keys belong to the application is the application's to say:
 `SetReservedShortcuts` takes key sequences written as `Ctrl+Shift+T` or `F6`,
 which the view then leaves alone. Its own are Ctrl+Shift+C, V and A (Command
 on macOS, where Command+C and V work too), and Shift+Page Up and Down.
+
+## The selection stays on its text
+
+Rows are numbered from the top of the screen, so each line that scrolls away
+changes the number of every other. `View.follow` moves the scroll position,
+the selection and the start of a drag by that many rows, under the session's
+lock and before anything reads rows by those numbers: when drawing, when
+copying and when a change is delivered. A selection whose first lines are no
+longer kept is cut to what is left, and one that is gone altogether is
+cleared. It is also cleared when the scrollback is erased, the terminal is
+reset (`Screen.Renumbered` counts both) or the number of columns changes,
+since the rows then hold something else.
 
 ## What a screen reader is told
 

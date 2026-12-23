@@ -276,6 +276,23 @@ func (b *Buffer) Resize(newCols, newRows int) {
 	b.cols = newCols
 	b.rows = newRows
 
+	// Every row of the screen has a line. Re-wrapping at a smaller width
+	// moves the screen down past lines a buffer with little scrollback has no
+	// room for, which left its last rows without one, and a later write or
+	// resize stopped the program there. The screen moves back up over the
+	// lines there are, and the cursor stays on its line. (Kvit's change; see
+	// KVIT-PATCH.md.)
+	if b.Lines.Length() > 0 {
+		if back := min(b.YBase+newRows-b.Lines.Length(), b.YBase); back > 0 {
+			b.YBase -= back
+			b.YDisp = min(b.YDisp, b.YBase)
+			b.Y = min(b.Y+back, newRows-1)
+		}
+		for b.Lines.Length() < newRows {
+			b.Lines.Push(NewBufferLine(newCols, nullCell, false))
+		}
+	}
+
 	// Ensure cursor position invariant
 	if b.Lines.Length() > 0 {
 		maxY := max(0, b.Lines.Length()-b.YBase-1)
@@ -365,6 +382,13 @@ func (b *Buffer) reflowSmaller(newCols, newRows int) {
 
 		lastLineLength := wrappedLines[len(wrappedLines)-1].GetTrimmedLength()
 		destLineLengths := reflowSmallerGetNewLineLengths(wrappedLines, b.cols, newCols)
+		// The first row kept can continue a row that is no longer kept, and
+		// have been erased since. It has nothing to wrap and stays as it is.
+		// Upstream asked for minus one line here, which stopped the program.
+		// (Kvit's change; see KVIT-PATCH.md.)
+		if len(destLineLengths) == 0 {
+			continue
+		}
 		linesToAdd := len(destLineLengths) - len(wrappedLines)
 
 		var trimmedLines int

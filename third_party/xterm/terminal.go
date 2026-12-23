@@ -412,6 +412,17 @@ func (t *Terminal) RegisterOscHandler(ident int, handler OscHandler) Disposable 
 // claims. (Kvit's addition; see KVIT-PATCH.md.)
 func (t *Terminal) Parser() *EscapeSequenceParser { return t.inputHandler.Parser() }
 
+// KeepModes gives a new terminal the modes of the one it replaces: the DEC
+// private modes, the hidden cursor and the alternate screen. (Kvit's
+// addition; see KVIT-PATCH.md.)
+func (t *Terminal) KeepModes(old *Terminal) {
+	t.coreService.DecPrivateModes = old.coreService.DecPrivateModes
+	t.coreService.IsCursorHidden = old.coreService.IsCursorHidden
+	if old.IsAltBufferActive() {
+		t.bufferService.Buffers.ActivateAltBuffer(t.inputHandler.eraseAttrData())
+	}
+}
+
 // HyperlinkURI returns the address of the OSC 8 hyperlink a cell's URLID names,
 // "" for one no longer known. (Kvit's addition; see KVIT-PATCH.md.)
 func (t *Terminal) HyperlinkURI(id int) string {

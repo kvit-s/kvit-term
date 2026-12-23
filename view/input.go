@@ -285,7 +285,11 @@ func (v *View) SelectedText() string {
 		return ""
 	}
 	var s string
-	v.session.View(func(scr *screen.Screen) { s = scr.TextInRange(v.anchor, v.head, false) })
+	v.session.View(func(scr *screen.Screen) {
+		if v.follow(scr); v.hasSel {
+			s = scr.TextInRange(v.anchor, v.head, false)
+		}
+	})
 	return s
 }
 

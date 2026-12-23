@@ -148,6 +148,9 @@ func TestKeysReachTheProgramAsATerminalSendsThem(t *testing.T) {
 	press(unison.KeyTab, mod.Shift, "1b5b5a")          // ESC [ Z
 	press(unison.KeyBackspace, 0, "7f")                // DEL
 	press(unison.KeyLeft, mod.Control, "1b5b313b3544") // ESC [ 1 ; 5 D
+	press(unison.KeyBackspace, mod.Control, "17")      // Ctrl+W, which removes a word
+	press(unison.KeyReturn, mod.Shift, "1b0d")         // ESC and Return
+	press(unison.KeySlash, mod.Control, "1f")          // Ctrl+_
 	f.ui.Screen.Type("é")
 	f.waitFor("é", f.screenHas("in:c3a9"))
 	// Alt+x is ESC x everywhere but macOS, where Option types characters.
@@ -200,6 +203,151 @@ func TestDraggingAndDoubleClickingSelect(t *testing.T) {
 	f.ui.Do(func() { got = f.v.SelectedText() })
 	if got != "src/core/screen.cpp:42" {
 		t.Errorf("double-clicked %q", got)
+	}
+}
+
+// lines writes numbered lines, from first to last.
+func (f *fixture) lines(first, last int) {
+	for i := first; i <= last; i++ {
+		f.s.Feed(fmt.Appendf(nil, "line %03d\r\n", i))
+	}
+}
+
+// selectLines drags from the start of the line that reads first to the end
+// of the one that reads last, both on the screen.
+func (f *fixture) selectLines(first, last string) {
+	f.t.Helper()
+	row := func(text string) int {
+		_, rows := f.s.Size()
+		for y := range rows {
+			if f.s.LineText(y) == text {
+				return y
+			}
+		}
+		f.t.Fatalf("%q is not on the screen", text)
+		return 0
+	}
+	f.ui.Sync()
+	f.ui.Screen.Drag(f.point(0, row(first)), f.point(len(last)-1, row(last)), 4)
+}
+
+func (f *fixture) selected() string {
+	var s string
+	f.ui.Do(func() { s = f.v.SelectedText() })
+	return s
+}
+
+func TestASelectionStaysOnItsTextWhileOutputGoesOn(t *testing.T) {
+	f := open(t)
+	f.lines(1, 90)
+	f.selectLines("line 080", "line 082")
+	const want = "line 080\nline 081\nline 082"
+	if got := f.selected(); got != want {
+		t.Fatalf("selected %q", got)
+	}
+	// Copied at once, before the view has heard of the new lines, and later.
+	var got string
+	f.ui.Do(func() {
+		f.lines(91, 95)
+		got = f.v.SelectedText()
+	})
+	if got != want {
+		t.Errorf("after five more lines, copied at once, it is %q", got)
+	}
+	f.lines(96, 200)
+	f.ui.Sync()
+	if got := f.selected(); got != want {
+		t.Errorf("scrolled off the screen, it is %q", got)
+	}
+	// A height that changes moves the lines as well.
+	f.ui.Do(func() { f.s.Resize(f.v.cols, f.v.rows-6) })
+	f.ui.Sync()
+	if got := f.selected(); got != want {
+		t.Errorf("with fewer rows, it is %q", got)
+	}
+}
+
+func TestADragGoesOnWhileLinesScrollBy(t *testing.T) {
+	f := open(t)
+	f.lines(1, 90)
+	f.ui.Sync()
+	from, to := f.point(0, 10), f.point(7, 10)
+	first := f.s.LineText(10)
+	f.ui.Screen.MouseDown(from, unison.ButtonLeft, 0)
+	f.ui.Screen.MouseMove(to, 0)
+	f.lines(91, 92)
+	f.ui.Sync()
+	last := f.s.LineText(10)
+	f.ui.Screen.MouseMove(f.point(6, 10), 0)
+	f.ui.Screen.MouseUp(f.point(6, 10), unison.ButtonLeft, 0)
+	got := strings.Split(f.selected(), "\n")
+	if len(got) != 3 || got[0] != first || got[2] != last[:7] {
+		t.Errorf("dragged from %q to %q, and selected %q", first, last, got)
+	}
+}
+
+func TestASelectionGoesWithItsText(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		act  func(f *fixture)
+	}{
+		{"no line of it is kept", func(f *fixture) { f.lines(91, 300) }},
+		{"the scrollback was erased", func(f *fixture) { f.s.Feed([]byte("\x1b[H\x1b[2J\x1b[3J")); f.lines(1, 90) }},
+		{"the terminal was reset", func(f *fixture) { f.s.Feed([]byte("\x1bc")); f.lines(1, 90) }},
+		{"lines are wrapped at another width", func(f *fixture) { f.s.Resize(20, f.v.rows) }},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := open(t)
+			f.s.SetScrollbackLimit(10)
+			f.lines(1, 90)
+			f.selectLines("line 080", "line 085")
+			c.act(f)
+			f.ui.Sync()
+			var has bool
+			f.ui.Do(func() { has = f.v.HasSelection() })
+			if got := f.selected(); has || got != "" {
+				t.Errorf("selected %v, %q", has, got)
+			}
+		})
+	}
+}
+
+func TestWhatIsKeptOfASelectionStaysSelected(t *testing.T) {
+	f := open(t)
+	f.s.SetScrollbackLimit(10)
+	f.lines(1, 90)
+	f.selectLines("line 080", "line 082")
+	whole := f.selected()
+	got := whole
+	for i := 91; got == whole && i < 300; i++ {
+		f.lines(i, i)
+		f.ui.Sync()
+		got = f.selected()
+	}
+	if whole != "line 080\nline 081\nline 082" || got != "line 081\nline 082" {
+		t.Errorf("of %q, %q was left when its first line went", whole, got)
+	}
+}
+
+func TestAProgramIsToldTheViewsColours(t *testing.T) {
+	f := open(t, "raw")
+	f.start()
+	f.waitFor("raw mode", f.screenHas("raw ready"))
+	p := screen.DefaultPalette()
+	p.Background = screen.ParseHex("#fafbfc")
+	f.ui.Do(func() { f.v.SetPalette(p) })
+	f.s.SendText("a") // which has the program ask
+	// "fafa/fbfb/fcfc", as the program reads it.
+	const answer = "666166612f666266622f66636663"
+	f.waitFor("the background", f.screenHas(answer))
+	// With no view the question is left alone: another terminal may show
+	// the session, and answer.
+	f.ui.Do(func() { f.v.SetSession(nil) })
+	f.s.Clear()
+	f.s.SendText("a")
+	f.waitFor("where the cursor is, asked for next", f.screenHas("in:1b5b"))
+	if text := f.s.ScreenText(); strings.Contains(text, answer) {
+		t.Errorf("the program was told %q", text)
 	}
 }
 

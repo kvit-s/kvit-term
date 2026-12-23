@@ -306,9 +306,83 @@ func TestKeysBecomeTheBytesATerminalSends(t *testing.T) {
 	check("Backspace", "\x7f", func() { s.PressKey(KeyBackspace, 0) })
 	check("Ctrl+Right", "\x1b[1;5C", func() { s.PressKey(KeyRight, Ctrl) })
 	check("Alt+x", "\x1bx", func() { s.TypeChar('x', Alt) })
-	check("Ctrl+I, which is not Tab", "\x1b[105;5u", func() { s.TypeChar('i', Ctrl) })
-	check("Shift+Enter", "\x1b[13;2u", func() { s.PressKey(KeyEnter, Shift) })
 	check("Delete", "\x1b[3~", func() { s.PressKey(KeyDelete, 0) })
+}
+
+// extendedKeys are the keys that send CSI number;modifiers u to a program
+// that asked for that form, with what they send to one that did not.
+var extendedKeys = []struct {
+	name            string
+	key             Key
+	char            rune
+	mods            Modifiers
+	plain, extended string
+}{
+	{"Shift+Enter", KeyEnter, 0, Shift, "\x1b\r", "\x1b[13;2u"},
+	{"Ctrl+Enter", KeyEnter, 0, Ctrl, "\r", "\x1b[13;5u"},
+	{"Alt+Enter", KeyEnter, 0, Alt, "\x1b\r", "\x1b\r"},
+	{"Ctrl+Backspace", KeyBackspace, 0, Ctrl, "\x17", "\x1b[127;5u"},
+	{"Shift+Backspace", KeyBackspace, 0, Shift, "\x7f", "\x1b[127;2u"},
+	{"Alt+Backspace", KeyBackspace, 0, Alt, "\x1b\x7f", "\x1b\x7f"},
+	{"Shift+Escape", KeyEscape, 0, Shift, "\x1b", "\x1b[27;2u"},
+	{"Ctrl+Tab", KeyTab, 0, Ctrl, "\t", "\x1b[9;5u"},
+	{"Ctrl+Shift+Tab", KeyTab, 0, Ctrl | Shift, "\x1b[Z", "\x1b[1;6Z"},
+	{"Ctrl+I", 0, 'i', Ctrl, "\t", "\x1b[105;5u"},
+	{"Ctrl+J", 0, 'j', Ctrl, "\n", "\x1b[106;5u"},
+	{"Ctrl+M", 0, 'm', Ctrl, "\r", "\x1b[109;5u"},
+	{"Ctrl+[", 0, '[', Ctrl, "\x1b", "\x1b[91;5u"},
+	{"Ctrl+/", 0, '/', Ctrl, "\x1f", "\x1b[47;5u"},
+	{"Ctrl+6", 0, '6', Ctrl, "\x1e", "\x1b[54;5u"},
+	{"Ctrl+1, which has no control character", 0, '1', Ctrl, "1", "\x1b[49;5u"},
+	{"Ctrl+C", 0, 'c', Ctrl, "\x03", "\x03"},
+	{"Ctrl+Space", 0, ' ', Ctrl, "\x00", "\x00"},
+	{"Ctrl+Alt+J", 0, 'j', Ctrl | Alt, "\x1b\n", "\x1b[106;7u"},
+}
+
+func TestKeysTakeTheirExtendedFormOnlyWhenAskedFor(t *testing.T) {
+	// A shell asks for nothing, and typed the end of the extended form,
+	// ";2u" for Shift+Enter, at its prompt.
+	for _, asked := range []struct{ name, on, off string }{
+		{"nothing", "", ""},
+		{"modifyOtherKeys", "\x1b[>4;2m", "\x1b[>4m"},
+		{"modifyOtherKeys, all such settings reset", "\x1b[>4;1m", "\x1b[>m"},
+		{"kitty's flags pushed and popped", "\x1b[>1u", "\x1b[<u"},
+		{"kitty's flags set and cleared", "\x1b[=5;1u", "\x1b[=0;1u"},
+		{"a program that pushed over another's", "\x1b[>1u\x1b[>0u\x1b[<u", "\x1b[<9u"},
+		{"a soft reset", "\x1b[>4;2m\x1b[>1u", "\x1b[!p"},
+		{"a hard reset", "\x1b[>4;2m\x1b[>1u", "\x1bc"},
+	} {
+		s := New(20, 4)
+		out := written(s)
+		check := func(when string, extended bool) {
+			t.Helper()
+			if s.ExtendedKeys() != extended {
+				t.Errorf("%s, %s: ExtendedKeys is %v", asked.name, when, s.ExtendedKeys())
+			}
+			for _, k := range extendedKeys {
+				out.Reset()
+				if k.key != KeyNone {
+					s.PressKey(k.key, k.mods)
+				} else {
+					s.TypeChar(k.char, k.mods)
+				}
+				want := k.plain
+				if extended {
+					want = k.extended
+				}
+				if out.String() != want {
+					t.Errorf("%s, %s: %s sent %q, want %q", asked.name, when, k.name, out.String(), want)
+				}
+			}
+		}
+		check("before", false)
+		if asked.on != "" {
+			feed(s, asked.on)
+			check("on", true)
+			feed(s, asked.off)
+			check("off", false)
+		}
+	}
 }
 
 func TestPasteIsMarkedOnlyWhenTheProgramAsksForIt(t *testing.T) {
@@ -384,6 +458,33 @@ func TestTheTerminalAnswersQuestionsAboutItself(t *testing.T) {
 	feed(s, "\x1b[3;7H\x1b[6n")
 	if out.String() != "\x1b[3;7R" {
 		t.Errorf("replied %q", out.String())
+	}
+}
+
+func TestAProgramIsToldTheColours(t *testing.T) {
+	// Vim asks for the background to choose colours for a light or a dark
+	// one.
+	s := New(20, 4)
+	out := written(s)
+	asks := "\x1b]10;?\x07\x1b]11;?\x1b\\\x1b]12;?\x07\x1b]4;1;?;200;?\x07"
+	feed(s, asks)
+	if out.Len() != 0 {
+		t.Fatalf("answered %q with no colours to tell", out.String())
+	}
+	p := DefaultPalette()
+	p.Foreground, p.Background, p.Cursor = ParseHex("#202122"), ParseHex("#fafbfc"), ParseHex("#0a0b0c")
+	p.ANSI[1] = ParseHex("#c01020")
+	s.Colors = &p
+	feed(s, asks)
+	want := "\x1b]10;rgb:2020/2121/2222\x1b\\" + "\x1b]11;rgb:fafa/fbfb/fcfc\x1b\\" + "\x1b]12;rgb:0a0a/0b0b/0c0c\x1b\\" +
+		"\x1b]4;1;rgb:c0c0/1010/2020\x1b\\" + "\x1b]4;200;rgb:ffff/0000/d7d7\x1b\\"
+	if out.String() != want {
+		t.Errorf("answered %q, want %q", out.String(), want)
+	}
+	out.Reset()
+	feed(s, "\x1b]11;#ff0000\x07\x1b]104\x07") // sets one and resets them, which ask nothing
+	if out.Len() != 0 {
+		t.Errorf("answered %q to a program that did not ask", out.String())
 	}
 }
 

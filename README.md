@@ -38,9 +38,10 @@ emulator to turn what they write into a screen.
   colours and attributes, the alternate screen, colour in all three
   encodings, the cursor's shape and visibility, the title, the bell, mouse
   reporting, bracketed paste, focus reports, and the answers a program
-  expects when it asks the terminal about itself. The escape sequences are
-  handled by xterm-go, a Go port of xterm.js kept as a copy in
-  `third_party/xterm`.
+  expects when it asks the terminal about itself, its colours among them. The
+  escape sequences are handled by xterm-go, a Go port of xterm.js kept as a
+  copy in `third_party/xterm`. A fault while handling them clears the screen
+  and is reported to the application rather than stopping it.
 - **Keeps a scrollback that re-wraps**: widening the window re-wraps the
   history as well as the visible screen.
 - **Draws and takes input** (`view`): every character on its cell, whatever

@@ -60,6 +60,16 @@ func reflowLargerGetLinesToRemove(lines *CircularList[*BufferLine], oldCols, new
 				srcCol = 0
 			}
 
+			// Narrowing can cut a wide character at the edge in half, and
+			// what is left of it in the last column still counts two, one
+			// more than its row has. Widened again, the text can then fill
+			// the last row to its end, and there is no row after it to go on
+			// to or to clear, which stopped the program. (Kvit's change; see
+			// KVIT-PATCH.md.)
+			if destLineIndex == len(wrappedLines) {
+				break
+			}
+
 			// Handle wide char at line boundary
 			if destCol == 0 && destLineIndex != 0 {
 				if wrappedLines[destLineIndex-1].GetWidth(newCols-1) == 2 {
@@ -71,7 +81,9 @@ func reflowLargerGetLinesToRemove(lines *CircularList[*BufferLine], oldCols, new
 		}
 
 		// Clear remaining cells
-		wrappedLines[destLineIndex].ReplaceCells(destCol, newCols, nullCell, false)
+		if destLineIndex < len(wrappedLines) {
+			wrappedLines[destLineIndex].ReplaceCells(destCol, newCols, nullCell, false)
+		}
 
 		// Count removable trailing empty lines
 		countToRemove := 0

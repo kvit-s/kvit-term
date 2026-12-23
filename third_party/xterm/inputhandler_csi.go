@@ -9,6 +9,15 @@ import (
 // stacks. Matches upstream xterm.js STACK_LIMIT (InputHandler.ts:47).
 const titleStackLimit = 10
 
+// count is how often a sequence asks for something: its first parameter, at
+// least once, and at most limit times, past which doing it again changes
+// nothing that is kept. Upstream repeated as often as it was told, so one
+// large number in damaged output held the terminal up for seconds or hours.
+// (Kvit's addition; see KVIT-PATCH.md.)
+func count(params *Params, limit int) int {
+	return min(max(int(params.Params[0]), 1), limit)
+}
+
 // moveCursor moves the cursor by a relative offset, clamping to valid range.
 func (h *InputHandler) moveCursor(x, y int) {
 	h.restrictCursor()
@@ -133,7 +142,7 @@ func (h *InputHandler) cursorForwardTab(params *Params) bool {
 	if buf.X >= h.bufferService.Cols {
 		return true
 	}
-	n := max(int(params.Params[0]), 1)
+	n := count(params, h.bufferService.Cols)
 	for n > 0 {
 		buf.X = buf.NextStop(buf.X)
 		n--
@@ -146,7 +155,7 @@ func (h *InputHandler) cursorBackwardTab(params *Params) bool {
 	if buf.X >= h.bufferService.Cols {
 		return true
 	}
-	n := max(int(params.Params[0]), 1)
+	n := count(params, h.bufferService.Cols)
 	for n > 0 {
 		buf.X = buf.PrevStop(buf.X)
 		n--
@@ -292,7 +301,7 @@ func (h *InputHandler) insertLines(params *Params) bool {
 	if buf.Y > buf.ScrollBottom || buf.Y < buf.ScrollTop {
 		return true
 	}
-	n := max(int(params.Params[0]), 1)
+	n := count(params, h.bufferService.Rows)
 	row := buf.YBase + buf.Y
 	scrollBottomRowsOffset := h.bufferService.Rows - 1 - buf.ScrollBottom
 	scrollBottomAbsolute := h.bufferService.Rows - 1 + buf.YBase - scrollBottomRowsOffset + 1
@@ -311,7 +320,7 @@ func (h *InputHandler) deleteLines(params *Params) bool {
 	if buf.Y > buf.ScrollBottom || buf.Y < buf.ScrollTop {
 		return true
 	}
-	n := max(int(params.Params[0]), 1)
+	n := count(params, h.bufferService.Rows)
 	row := buf.YBase + buf.Y
 	j := h.bufferService.Rows - 1 - buf.ScrollBottom
 	j = h.bufferService.Rows - 1 + buf.YBase - j
@@ -328,7 +337,7 @@ func (h *InputHandler) deleteLines(params *Params) bool {
 
 func (h *InputHandler) scrollUp(params *Params) bool {
 	buf := h.activeBuffer()
-	n := max(int(params.Params[0]), 1)
+	n := count(params, h.bufferService.Rows)
 	for range n {
 		buf.Lines.Splice(buf.YBase+buf.ScrollTop, 1)
 		buf.Lines.Splice(buf.YBase+buf.ScrollBottom, 0, buf.GetBlankLine(h.eraseAttrData(), false))
@@ -339,7 +348,7 @@ func (h *InputHandler) scrollUp(params *Params) bool {
 
 func (h *InputHandler) scrollDown(params *Params) bool {
 	buf := h.activeBuffer()
-	n := max(int(params.Params[0]), 1)
+	n := count(params, h.bufferService.Rows)
 	for range n {
 		buf.Lines.Splice(buf.YBase+buf.ScrollBottom, 1)
 		defAttr := DefaultAttrData()
@@ -424,7 +433,7 @@ func (h *InputHandler) repeatPrecedingCharacter(params *Params) bool {
 	if joinState == 0 {
 		return true
 	}
-	n := max(int(params.Params[0]), 1)
+	n := count(params, h.bufferService.Cols*h.bufferService.Rows) // a screenful, since it wraps
 	buf := h.activeBuffer()
 	chWidth := ExtractCharPropsWidth(joinState)
 	x := buf.X - chWidth

@@ -171,11 +171,9 @@ func (p *Params) AddDigit(value int32) {
 	if cur == -1 {
 		store[length-1] = value
 	} else {
-		v := cur*10 + value
-		if v > maxParamValue {
-			v = maxParamValue
-		}
-		store[length-1] = v
+		// Kvit's change: worked out in 64 bits, since in 32 a longer number
+		// wrapped round before it could be limited; see KVIT-PATCH.md.
+		store[length-1] = int32(min(int64(cur)*10+int64(value), int64(maxParamValue)))
 	}
 }
 

@@ -12,7 +12,9 @@
 //	termstub sleep             wait to be ended
 //	termstub scenario NAME     write one named scenario of escape sequences
 //	termstub raw               take the terminal out of line mode and print
-//	                           each read of input in hex, as in:1b5b41; "q" ends
+//	                           each read of input in hex, as in:1b5b41; "a" asks
+//	                           the terminal for its background and the cursor's
+//	                           place, and "q" ends
 package main
 
 import (
@@ -62,7 +64,8 @@ func main() {
 	case "raw":
 		// Every byte a key or the mouse sends, exactly as the program gets
 		// it: no line editing, no echo, and Ctrl+C a byte rather than a
-		// signal.
+		// signal. Sent an a, it asks the terminal for its background and
+		// then where the cursor is, and shows the answers in the same way.
 		restore := makeRaw()
 		defer restore()
 		fmt.Print("raw ready\r\n")
@@ -71,8 +74,11 @@ func main() {
 			n, err := os.Stdin.Read(buf)
 			if n > 0 {
 				fmt.Printf("in:%x\r\n", buf[:n])
-				if string(buf[:n]) == "q" {
+				switch string(buf[:n]) {
+				case "q":
 					return
+				case "a":
+					fmt.Print("\x1b]11;?\x1b\\\x1b[6n")
 				}
 			}
 			if err != nil {

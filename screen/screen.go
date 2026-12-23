@@ -1,6 +1,9 @@
 package screen
 
 import (
+	"fmt"
+	"image/color"
+	"runtime/debug"
 	"strings"
 
 	"github.com/kvit-s/kvit-term/third_party/xterm"
@@ -75,6 +78,11 @@ type Screen struct {
 	// scrollback is cleared, so the numbering starts again from zero.
 	normal *xterm.Buffer
 	base   int
+	// renumbered counts how often that numbering started again.
+	renumbered int
+
+	// keys is whether the program asked for keys in their extended form.
+	keys keyForm
 
 	// Mouse state for reports.
 	mouse    Point
@@ -83,6 +91,13 @@ type Screen struct {
 	oscID    int
 	oscData  strings.Builder
 	oscValid bool
+
+	// Colors are what a program that asks which colours the terminal uses is
+	// told: its text (OSC 10), its ground (OSC 11), its cursor (OSC 12) and
+	// any of the 256 (OSC 4). An editor picks a light or a dark scheme by the
+	// answer. nil, as it starts, answers nothing: a screen that nobody draws
+	// has no colours to tell.
+	Colors *Palette
 
 	// Called while Feed, SetSize or an input method runs, on the same
 	// goroutine; they must not call back into the Screen.
@@ -108,18 +123,30 @@ type Screen struct {
 	// OnOSC receives the operating-system commands the emulator does not
 	// act on itself. The shell-integration marks (7, 133, 633) arrive here.
 	OnOSC func(command int, payload string)
+	// OnFault reports a fault in the emulator, which has cleared the screen
+	// and the scrollback and says so on the screen. message is what went
+	// wrong and where, for a log.
+	OnFault func(message string)
 }
 
 // New makes a screen of the given size.
 func New(columns, rows int) *Screen {
 	columns, rows = max(xterm.MinimumCols, columns), max(xterm.MinimumRows, rows)
 	s := &Screen{
-		t:             xterm.New(xterm.WithCols(columns), xterm.WithRows(rows), xterm.WithScrollback(DefaultScrollback)),
 		limit:         DefaultScrollback,
 		cd:            xterm.NewCellData(),
 		cursorVisible: true,
 	}
-	s.normal = s.t.NormalBuffer()
+	s.start(columns, rows)
+	return s
+}
+
+// start gives the screen a new, empty emulator, at first and after a fault.
+func (s *Screen) start(columns, rows int) {
+	s.t = xterm.New(xterm.WithCols(columns), xterm.WithRows(rows), xterm.WithScrollback(s.limit))
+	last := s.ScrolledAway() // numbers rows by the new buffer
+	s.oscValid = false
+	s.oscData.Reset()
 	s.t.OnData(func(d string) { s.write([]byte(d)) })
 	s.t.OnBinary(func(d string) { s.write([]byte(d)) })
 	s.t.OnBell(func() {
@@ -134,7 +161,6 @@ func New(columns, rows int) *Screen {
 		}
 	})
 	s.t.OnRender(func(r xterm.RowRange) { s.damage(r.Start, r.End) })
-	last := s.ScrolledAway()
 	s.t.OnScroll(func(int) {
 		now := s.ScrolledAway()
 		if now > last && s.OnScroll != nil {
@@ -143,6 +169,7 @@ func New(columns, rows int) *Screen {
 		last = now
 	})
 	s.t.OnRequestSendFocus(func() { s.reportFocus() })
+	s.t.OnColor(s.answerColors)
 
 	p := s.t.Parser()
 	// Erasing the scrollback (CSI 3 J, which `clear` sends) is done here
@@ -155,6 +182,7 @@ func New(columns, rows int) *Screen {
 		s.clearScrollback()
 		return true
 	})
+	s.watchKeyForm(p)
 	// Every OSC the emulator does not claim is handed on whole.
 	p.SetOscHandlerFallback(func(id int, action string, payload ...interface{}) {
 		switch action {
@@ -176,7 +204,35 @@ func New(columns, rows int) *Screen {
 			s.oscData.Reset()
 		}
 	})
-	return s
+}
+
+// faultNotice is what the screen shows after a fault.
+const faultNotice = "[The terminal was cleared: it could not show part of the output.]\r\n"
+
+// guard runs f, which works the emulator. A fault in the emulator then costs
+// what the screen and the scrollback hold and the rest of the bytes being
+// read, and not the program that uses the library: the screen starts again
+// empty, at the same size, says what happened, and reads on. The modes the
+// program set stay, so that one drawing the whole screen, or waiting for a
+// paste to be marked, still gets what it asked for.
+func (s *Screen) guard(f func()) {
+	defer func() {
+		fault := recover()
+		if fault == nil {
+			return
+		}
+		message := fmt.Sprintf("%v\n%s", fault, debug.Stack())
+		old := s.t
+		s.start(old.Cols(), old.Rows())
+		s.t.KeepModes(old)
+		s.t.WriteString(faultNotice)
+		s.noteChanges()
+		s.damage(0, s.Rows()-1)
+		if s.OnFault != nil {
+			s.OnFault(message)
+		}
+	}()
+	f()
 }
 
 func (s *Screen) write(b []byte) {
@@ -192,13 +248,16 @@ func (s *Screen) damage(first, last int) {
 }
 
 // Feed interprets bytes a program wrote. A character split across two calls
-// is put together again.
+// is put together again. A fault in the emulator clears the screen and is
+// reported by OnFault; it does not stop the program.
 func (s *Screen) Feed(b []byte) {
 	if len(b) == 0 {
 		return
 	}
-	s.t.Write(b)
-	s.noteChanges()
+	s.guard(func() {
+		s.t.Write(b)
+		s.noteChanges()
+	})
 }
 
 // noteChanges reports the state that changed while bytes were interpreted.
@@ -229,6 +288,7 @@ func (s *Screen) noteChanges() {
 // the screen and the scrollback; a soft one keeps what is shown and resets
 // the modes, as CSI ! p does.
 func (s *Screen) Reset(hard bool) {
+	s.keys = keyForm{}
 	if hard {
 		s.t.Reset()
 		s.ScrolledAway() // notices the new buffer
@@ -254,7 +314,7 @@ func (s *Screen) SetSize(columns, rows int) {
 	if columns == s.Columns() && rows == s.Rows() {
 		return
 	}
-	s.t.Resize(columns, rows)
+	s.guard(func() { s.t.Resize(columns, rows) })
 	s.noteChanges()
 	if s.OnResize != nil {
 		s.OnResize(columns, rows)
@@ -276,7 +336,7 @@ func (s *Screen) SetScrollbackLimit(lines int) {
 		return
 	}
 	s.limit = lines
-	s.t.SetScrollback(lines)
+	s.guard(func() { s.t.SetScrollback(lines) })
 }
 
 // ClearScrollback erases the lines kept above the visible screen.
@@ -294,6 +354,7 @@ func (s *Screen) clearScrollback() {
 		b.SavedState.Y = max(b.SavedState.Y-n, 0)
 	}
 	s.base = b.Trimmed
+	s.renumbered++
 	if s.OnScrollbackCleared != nil {
 		s.OnScrollbackCleared()
 	}
@@ -308,12 +369,47 @@ func (s *Screen) ScrolledAway() int {
 	b := s.t.NormalBuffer()
 	if b != s.normal {
 		// A hard reset made new buffers, and with them a new count.
+		if s.normal != nil {
+			s.renumbered++
+		}
 		s.normal, s.base = b, 0
 		if s.OnScrollbackCleared != nil {
 			s.OnScrollbackCleared()
 		}
 	}
 	return b.Trimmed - s.base + b.YBase
+}
+
+// Renumbered is how often ScrolledAway has started again from zero: the
+// scrollback was erased, or the terminal reset. A caller that keeps rows by
+// that number drops them when this changes.
+func (s *Screen) Renumbered() int { return s.renumbered }
+
+// answerColors answers a program's questions about the terminal's colours
+// from Colors, as xterm words the answers. A program setting a colour is
+// ignored: the application chooses them.
+func (s *Screen) answerColors(events []xterm.ColorEvent) {
+	if s.Colors == nil {
+		return
+	}
+	for _, e := range events {
+		if e.Type != xterm.ColorRequestReport {
+			continue
+		}
+		var which string
+		var c color.NRGBA
+		switch xterm.SpecialColorIndex(e.Index) {
+		case xterm.SpecialColorForeground:
+			which, c = "10", s.Colors.Foreground
+		case xterm.SpecialColorBackground:
+			which, c = "11", s.Colors.Background
+		case xterm.SpecialColorCursor:
+			which, c = "12", s.Colors.Cursor
+		default:
+			which, c = fmt.Sprintf("4;%d", e.Index), s.Colors.Indexed(e.Index)
+		}
+		s.write(fmt.Appendf(nil, "\x1b]%s;rgb:%02x%02[2]x/%02[3]x%02[3]x/%02[4]x%02[4]x\x1b\\", which, c.R, c.G, c.B))
+	}
 }
 
 // bufferLine is the emulator's line for a row, or nil.

@@ -83,6 +83,11 @@ type InputHandler struct {
 	parseBuffer     []uint32
 	dirtyRowTracker *DirtyRowTracker
 
+	// heldAtEnd is set when, with autowrap off, the last printed character
+	// filled the row and the cursor was put back on its column. (Kvit's
+	// addition; see KVIT-PATCH.md.)
+	heldAtEnd bool
+
 	windowTitle      string
 	iconName         string
 	windowTitleStack []string
@@ -415,6 +420,15 @@ func (h *InputHandler) Print(data []uint32, start, end int) {
 
 	h.dirtyRowTracker.MarkDirty(buf.Y)
 
+	// With autowrap off the cursor is on the character it last wrote rather
+	// than after it, so a mark that follows in the next write would join the
+	// character before that one, or none. While nothing came in between, the
+	// cursor goes back to after it. (Kvit's change; see KVIT-PATCH.md.)
+	if h.heldAtEnd && !wraparoundMode && h.parser.PrecedingJoinState() != 0 && buf.X == cols-1 {
+		buf.X = cols
+	}
+	h.heldAtEnd = false
+
 	// Handle wide chars: reset start_cell-1 if we would overwrite the second cell of a wide char.
 	if buf.X > 0 && end-start > 0 && bufferRow.GetWidth(buf.X-1) == 2 {
 		bufferRow.SetCellFromCodepoint(buf.X-1, 0, 1, curAttr)
@@ -512,6 +526,20 @@ func (h *InputHandler) Print(data []uint32, start, end int) {
 			continue
 		}
 
+		// A zero-width character after a control or escape sequence joins
+		// nothing and is written to a cell of its own. Past the last column
+		// there is none, so there it joins the row's last character. xterm.js
+		// writes it past the end of the row, which JavaScript ignores; Go
+		// stopped the program. (Kvit's change; see KVIT-PATCH.md.)
+		if chWidth == 0 && buf.X >= cols {
+			last := cols - 1
+			if bufferRow.GetWidth(last) == 0 && bufferRow.HasContent(last) == 0 {
+				last-- // the second half of a wide character
+			}
+			bufferRow.AddCodepointToCell(last, code, 0)
+			continue
+		}
+
 		// insert mode: move characters to right
 		if insertMode {
 			// right shift cells according to the width
@@ -536,18 +564,20 @@ func (h *InputHandler) Print(data []uint32, start, end int) {
 			}
 		}
 
-		// Without autowrap the cursor stays on the last column rather than
-		// waiting there to wrap, as in xterm, so a character written after
-		// autowrap is switched on again overwrites that column instead of
-		// starting a new line. (Kvit's change; see KVIT-PATCH.md.)
-		if !wraparoundMode && buf.X >= cols {
-			buf.X = cols - 1
-		}
 	}
 
 	// Handle wide chars: reset cell to the right if it's a second cell of a wide char.
 	if buf.X < cols && end-start > 0 && bufferRow.GetWidth(buf.X) == 0 && bufferRow.HasContent(buf.X) == 0 {
 		bufferRow.SetCellFromCodepoint(buf.X, 0, 1, curAttr)
+	}
+
+	// Without autowrap the cursor stays on the last column rather than
+	// waiting there to wrap, as in xterm, so a character written after
+	// autowrap is switched on again overwrites that column instead of
+	// starting a new line. (Kvit's change; see KVIT-PATCH.md.)
+	if !wraparoundMode && buf.X >= cols {
+		buf.X = cols - 1
+		h.heldAtEnd = true
 	}
 
 	h.dirtyRowTracker.MarkDirty(buf.Y)

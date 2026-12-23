@@ -44,13 +44,17 @@ const (
 	// ActivityStarted and ActivityEnded are the two edges of Activity.
 	ActivityStarted
 	ActivityEnded
+	// Faulted: the emulator failed on something the program wrote. The
+	// screen and the scrollback were cleared, the screen says so, and the
+	// session goes on. Event.Message is what went wrong and where, for a log.
+	Faulted
 )
 
 // Event is one thing a session reports.
 type Event struct {
 	Kind     EventKind
 	ExitCode int    // for Exited
-	Message  string // for Failed
+	Message  string // for Failed and Faulted
 }
 
 // DefaultActivityPeriod is how long a screen has to stay unchanged before
@@ -83,6 +87,9 @@ type Session struct {
 	running   bool
 	listeners []*listener
 	hooks     []*screenHooks
+	// colors are the colours of the views showing the session, the one to
+	// answer with last.
+	colors []*screen.Palette
 
 	// Events waiting to be delivered, and whether a delivery is scheduled.
 	queue          []func()
@@ -149,6 +156,9 @@ func NewSession() *Session {
 			}
 		}
 	}
+	s.scr.OnFault = func(message string) {
+		s.postLocked(Event{Kind: Faulted, Message: message})
+	}
 	s.scr.OnOSC = func(cmd int, payload string) {
 		for _, h := range s.hooks {
 			if h.osc != nil {
@@ -181,6 +191,31 @@ func (s *Session) hook(h *screenHooks) (remove func()) {
 		s.mu.Lock()
 		s.hooks = slices.DeleteFunc(s.hooks, func(x *screenHooks) bool { return x == h })
 		s.mu.Unlock()
+	}
+}
+
+// AnswerColors tells a program that asks which colours the terminal uses,
+// as an editor does to choose a light or a dark scheme, that they are p's,
+// until stop is called. A view does it with the colours it draws in. While
+// nothing does, the question gets no answer; where several do, the one that
+// called last answers. A program on Windows' own console gets none either
+// way, since the console does not pass the question on.
+func (s *Session) AnswerColors(p screen.Palette) (stop func()) {
+	mine := &p
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.setColorsLocked(append(s.colors, mine))
+	return func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.setColorsLocked(slices.DeleteFunc(s.colors, func(x *screen.Palette) bool { return x == mine }))
+	}
+}
+
+func (s *Session) setColorsLocked(colors []*screen.Palette) {
+	s.colors, s.scr.Colors = colors, nil
+	if n := len(colors); n > 0 {
+		s.scr.Colors = colors[n-1]
 	}
 }
 
@@ -376,7 +411,9 @@ func (s *Session) HTML(p screen.Palette) string {
 }
 
 // Feed interprets bytes as if the child had written them. It is how tests
-// and applications without a child put output on the screen.
+// and applications without a child put output on the screen. As with a
+// child's output, a fault in the emulator clears the screen and is reported
+// as Faulted.
 func (s *Session) Feed(b []byte) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

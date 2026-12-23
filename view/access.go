@@ -26,12 +26,13 @@ func (v *View) ProvideAccessibility(b *unison.AccessibilityBuilder) {
 	offset := 0
 	caret := -1
 	selFrom, selTo := -1, -1
-	from, to := v.anchor, v.head
-	if to.Before(from) {
-		from, to = to, from
-	}
 	cw, ch := float32(v.cellW), float32(v.cellH)
 	v.session.View(func(scr *screen.Screen) {
+		v.follow(scr)
+		from, to := v.anchor, v.head
+		if to.Before(from) {
+			from, to = to, from
+		}
 		cursor, visible := scr.Cursor(), scr.CursorVisible()
 		var l screen.Line
 		for i := 0; i < v.rows; i++ {

@@ -30,7 +30,9 @@ Each is marked in the source with "Kvit's change" or "Kvit's addition".
    autowrap off, upstream left the cursor waiting to wrap after the last
    column, so the first character written after autowrap came back on started
    a new line; xterm keeps the cursor on the last column and overwrites it.
-   The vtdiff stream `wrap-off` found it and now matches libvterm.
+   The vtdiff stream `wrap-off` found it and now matches libvterm. The cursor
+   goes back to that column once the write is done, and a combining mark at
+   the start of the next write joins the character there (`heldAtEnd`).
 3. **`Buffer.Trimmed`** (`buffer.go`): how many lines have been removed from
    the top of a buffer's lines since it was made. With `YBase` it numbers a
    line from the first one ever written, which the shell integration needs to
@@ -70,6 +72,35 @@ Each is marked in the source with "Kvit's change" or "Kvit's addition".
 10. **`Terminal.HyperlinkURI`** (`terminal.go`): upstream keeps a cell's OSC 8
     address in a service nothing outside the package can read.
     `screen.TestAProgramCanMarkAnAddressAcrossRows` holds it.
+11. **Cells outside a line** (`bufferline.go`: `outside`, `copyCell`,
+    `word`). JavaScript ignores a write past the end of an array and reads
+    `undefined` there, and xterm.js relies on both; Go panics. Writing such a
+    cell now does nothing, and reading one gives a null cell.
+12. **A combining mark past the last column** (`inputhandler.go`, `Print`).
+    A zero-width character that follows a control or escape sequence is
+    written to a cell of its own, and after a full row there is none. It
+    joins the row's last character.
+    `screen.TestAMarkAtTheRightEdgeJoinsTheLastCharacter` holds it and item 2.
+13. **Resizing with odd contents** (`buffer.go`, `bufferreflow.go`). Three
+    states made the port panic, then or at a later write: the first row kept
+    continues one that is not kept and is empty; a buffer with little
+    scrollback has fewer lines left than the screen has rows once they are
+    wrapped at a smaller width; and narrowing left the first half of a wide
+    character in the last column.
+    `screen.TestNarrowingWithAnErasedRowAtTheTop`,
+    `TestNarrowingWithoutAScrollbackKeepsEveryRow` and
+    `TestWideningARowThatEndsInHalfACharacter` hold them.
+14. **Limits on repeat counts** (`inputhandler_csi.go`, `count`). Inserting
+    and deleting lines and scrolling (`CSI L`, `M`, `S`, `T`) repeat at most
+    as often as the screen has rows, tabs (`I`, `Z`) as it has columns, and
+    repeating a character (`b`) at most a screenful. Upstream repeats up to
+    2,147,483,647 times.
+    `screen.TestALargeNumberDoesNotHoldTheTerminalUp` holds it.
+15. **Numbers past 32 bits** (`parser_params.go`, `AddDigit`): upstream
+    limits a number after working it out in 32 bits, where it has already
+    wrapped round. It is worked out in 64.
+16. **`Terminal.KeepModes`** (`terminal.go`): gives a new terminal the modes
+    of the one it replaces, for `screen` to go on with after a fault.
 
 ## Updating
 
